@@ -1,0 +1,91 @@
+# Puntos de entrada que el trazado NO puede deducir solo.
+0x44a0   # INIT
+0x45d5   # la rutina de cada cuadro: 0x44AF la mete en H.KEYI (FD9A)
+0x509d   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 0
+0x4b1c   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 1
+0x57a7   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 2
+0x4cdf   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 3
+0x5968   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 4
+0x599a   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 5
+0x5aa6   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 6
+0x5e03   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 7
+0x5b00   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 8
+0x5b42   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 9
+0x5fea   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 10
+0x603d   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 11
+0x5a12   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 12
+0x6067   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 13
+0x60ff   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 16
+0x60f7   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 17
+0x617b   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 18
+0x6214   # comportamiento de cada tipo de objeto, jp (hl) en 0x504B: tabla 0x5075, entrada 19
+0x504c   # direccion de vuelta que 0x5047 mete en la pila
+0x4bd9   # direccion del mando, jp (hl) en 0x4BC5: tabla 0x4BC7, entrada 0
+0x4be2   # direccion del mando, jp (hl) en 0x4BC5: tabla 0x4BC7, entrada 1
+0x4be7   # direccion del mando, jp (hl) en 0x4BC5: tabla 0x4BC7, entrada 2
+0x4bf2   # direccion del mando, jp (hl) en 0x4BC5: tabla 0x4BC7, entrada 3
+0x4c15   # direccion del mando, jp (hl) en 0x4BC5: tabla 0x4BC7, entrada 4
+0x4bf7   # direccion del mando, jp (hl) en 0x4BC5: tabla 0x4BC7, entrada 5
+0x4bfc   # direccion del mando, jp (hl) en 0x4BC5: tabla 0x4BC7, entrada 6
+0x4c05   # direccion del mando, jp (hl) en 0x4BC5: tabla 0x4BC7, entrada 7
+0x4c0a   # direccion del mando, jp (hl) en 0x4BC5: tabla 0x4BC7, entrada 8
+0x92f1   # ordenes E0-E2 del sonido, jp (hl) en 0x9331: tabla 0x94CD, entrada 0
+0x94d5   # ordenes E0-E2 del sonido, jp (hl) en 0x9331: tabla 0x94CD, entrada 1
+0x94db   # ordenes E0-E2 del sonido, jp (hl) en 0x9331: tabla 0x94CD, entrada 2
+0x8fda   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 0
+0x8fe1   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 1
+0x8feb   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 2
+0x8ff4   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 3
+0x8ffc   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 4
+0x9002   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 5
+0x9008   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 6
+0x9056   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 7
+0x8ff8   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 8
+0x900c   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 9
+0x9042   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 10
+0x9309   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 11
+0x9006   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 12
+0x9017   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 13
+0x901e   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 14
+0x9025   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 15
+0x9039   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 16
+0x905a   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 17
+0x9066   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 18
+0x906e   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 19
+0x907e   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 20
+0x90a4   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 21
+0x90c0   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 22
+0x90c9   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 23
+0x90d7   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 24
+0x8fef   # ordenes de las melodias, jp (hl) en 0x8FA5: tabla 0x8FA6, entrada 25
+0x6866   # opciones del menu, jp (hl) en 0x6830: tabla 0x6831, entrada 0
+0x6837   # opciones del menu, jp (hl) en 0x6830: tabla 0x6831, entrada 1
+0x685e   # opciones del menu, jp (hl) en 0x6830: tabla 0x6831, entrada 2
+0x931a   # 0x9325 la mete en la pila
+0x8f8b   # 0x8F9A la mete en la pila
+0x6945   # jr de 0x691A
+0x6949   # jr de 0x691E
+0x58b6   # premio que sale de la bomba o huevo, jp (hl) en 0x6830 por 0x6827: tabla 0x58AA, entrada 0
+0x58cb   # premio que sale de la bomba o huevo, jp (hl) en 0x6830 por 0x6827: tabla 0x58AA, entrada 1
+0x58d3   # premio que sale de la bomba o huevo, jp (hl) en 0x6830 por 0x6827: tabla 0x58AA, entrada 2
+0x58f7   # premio que sale de la bomba o huevo, jp (hl) en 0x6830 por 0x6827: tabla 0x58AA, entrada 3
+0x58ff   # premio que sale de la bomba o huevo, jp (hl) en 0x6830 por 0x6827: tabla 0x58AA, entrada 4
+0x5910   # premio que sale de la bomba o huevo, jp (hl) en 0x6830 por 0x6827: tabla 0x58AA, entrada 5
+0x89ba   # opciones del menu del editor, jp (hl) en 0x847D: tabla 0x847E, entrada 0
+0x89b9   # opciones del menu del editor, jp (hl) en 0x847D: tabla 0x847E, entrada 1
+0x8687   # opciones del menu del editor, jp (hl) en 0x847D: tabla 0x847E, entrada 2
+0x84dd   # opciones del menu del editor, jp (hl) en 0x847D: tabla 0x847E, entrada 3
+0x885f   # opciones del menu del editor, jp (hl) en 0x847D: tabla 0x847E, entrada 4
+0x858e   # opciones del menu del editor, jp (hl) en 0x847D: tabla 0x847E, entrada 5
+0x848e   # opciones del menu del editor, jp (hl) en 0x847D: tabla 0x847E, entrada 6
+0x84cd   # opciones del menu del editor, jp (hl) en 0x847D: tabla 0x847E, entrada 7
+0x8557   # 0x8752 la mete en la pila
+0x482b   # codigo que nadie llama
+0x4830   # codigo que nadie llama
+0x488f   # codigo que nadie llama
+0x48fc   # codigo que nadie llama
+0x68be   # codigo que nadie llama
+0x68fa   # codigo que nadie llama
+0x6901   # codigo que nadie llama
+0x6944   # codigo que nadie llama
+0x8834   # codigo que nadie llama

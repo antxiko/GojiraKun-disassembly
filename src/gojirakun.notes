@@ -1,0 +1,3235 @@
+D 0x4000 0x4004 cabecera "AB" y la direccion de INIT (0x44A0). Las otras tres direcciones de la cabecera no estan: ahi empieza ya el texto que sigue
+D 0x4004 0x4068 dni_direccion Datos personales: no se publican. El listado los saca de la ROM de cada cual con incbin (work/dni_direccion.bin, que hace el Makefile). Ninguna instruccion los lee
+D 0x4068 0x4320 comentario_de_wao "PROGRAMMER WAO'S COMMENT": en japones con letras latinas, cuenta que el juego se llamaba GODZILLAND. Ninguna instruccion lo lee
+F 0x4068 32
+D 0x4320 0x44A0 dibujo_wao Las letras W, A y O, una debajo de otra, dibujadas con asteriscos: 24 filas de 16. Ninguna instruccion las lee
+F 0x4320 16
+B 0x44A0 ===== ARRANQUE Y BUCLE PRINCIPAL =====
+L 0x44A0 init INIT: la BIOS salta aqui al encender
+C 0x44A0 sin interrupciones hasta que este puesto el gancho
+C 0x44A1 la pila, por encima de todas las variables
+C 0x44A4 los 32 KB a la vista: tambien la pagina 2
+C 0x44AA el codigo de "jp"
+C 0x44AC H.KEYI: lo primero que hace la BIOS en cada interrupcion
+C 0x44AF la rutina de cada cuadro
+C 0x44B9 4 KB de variables a cero, de E000 a EFFF
+C 0x44C3 HL ha quedado en EFFF: otra vez la pila arriba
+C 0x44C4 VDP, dibujos y colores
+C 0x44C8 los huecos de la VRAM donde van las escenas del editor: letras A0 a F9 de cada tercio, que la partida no pinta nunca
+C 0x44CB 720 bytes: nueve escenas de 80
+C 0x44D1 segundo hueco, en los colores del tercio de en medio
+C 0x44DA tercero, en los colores del ultimo tercio
+C 0x44E3 y los tres de los dibujos
+L 0x44FE a_la_portada
+C 0x44FE calla
+C 0x4501 un paso de sonido, para que el silencio llegue al chip
+C 0x4504 ningun movil
+C 0x4507 portada y menu; vuelve al elegir partida
+L 0x450A otra_escena
+C 0x450A pantalla y moviles de la escena que diga E30A
+L 0x450D vuelta Una vuelta del juego: tres interrupciones, 20 veces por segundo
+C 0x450D lo que falta para que salga el grande
+C 0x4512 el contador es de 16 bits
+C 0x4516 todavia no
+C 0x4518 el grande va en dos fichas, la 9 y la 10
+C 0x451D 13: su otra mitad
+L 0x4521 espera_tres
+C 0x4521 que pueda entrar la interrupcion
+C 0x4528 tres interrupciones por vuelta
+C 0x452C y a contar otra vez
+C 0x452E las fichas de los moviles miden 32 bytes
+C 0x4534 cada uno hace lo suyo
+C 0x4537 choques de Gojira y de su golpe con los enemigos
+C 0x453A las de las rocas, 13
+C 0x4540 las diez rocas
+C 0x4543 choques de las rocas con todos los demas
+C 0x4546 lo que ha pasado en esta vuelta
+C 0x4549 se han acabado las vidas
+C 0x454E ha salido MINIRA: el final
+C 0x4553 no quedan rocas, o ha salido la llave
+C 0x4555 aparecen las puertas
+C 0x455B esta encima de una puerta
+C 0x4563 ya se ha ido por ella
+C 0x4567 sucesos a cero
+L 0x456B mira_teclas_de_salida
+C 0x456E sin Gojira en pantalla no se mira nada
+C 0x4573 ESC
+C 0x4576 fila 7 del teclado
+C 0x457B SELECT
+C 0x4580 y STOP a la vez: abandona la partida
+C 0x4588 1 si se esta probando una escena del editor
+C 0x458C en una partida, a la portada
+C 0x458F en una prueba, al editor
+L 0x4590 mira_esc ESC quita una vida: sirve para salir de una escena en la que ya no se puede ganar
+C 0x4595 ESC es el bit 2
+L 0x4598 espera_soltar_esc
+C 0x459F hasta que se suelte
+C 0x45A4 solo si Gojira esta entero (tipo 1)
+C 0x45A6 la ficha de Gojira
+C 0x45AA pierde la vida
+C 0x45AD de rojo, el 8
+L 0x45B2 abre_pagina2 Pone en 8000-BFFF la misma ranura que en 4000-7FFF
+C 0x45B6 la ranura de la pagina 1 son los bits 2 y 3
+C 0x45BD EXPTBL: que ranuras estan ampliadas
+C 0x45C2 no lo esta: basta con el numero
+C 0x45C6 SLTTBL esta cuatro bytes mas alla
+C 0x45CB la subranura de la pagina 1
+C 0x45CD y el bit 7, que ya venia puesto
+L 0x45CE abre_ya
+B 0x45D5 ===== CADA CUADRO =====
+L 0x45D5 cada_cuadro Pinta los sprites, mira la pausa y hace sonar la musica; no vuelve a la BIOS: saca los registros de la pila y acaba el solo
+C 0x45D5 fuera la direccion de vuelta a la BIOS
+C 0x45D6 lee el estado del VDP: asi se apaga el aviso de interrupcion
+C 0x45D9 y que no entre otra
+C 0x45DF se esta cargando la VRAM: no tocar nada
+C 0x45E4 una interrupcion mas para el bucle principal
+C 0x45EB a partir de aqui, atributos de sprites
+C 0x45F5 un cuadro en un orden y el siguiente al reves: con mas de cuatro sprites en linea parpadean en vez de faltar siempre el mismo
+C 0x45FE primero los doce moviles
+C 0x4606 y despues las diez rocas
+L 0x4615 pinta_del_reves
+C 0x4615 la ultima roca
+C 0x461B -13: hacia atras
+C 0x4621 el ultimo movil
+C 0x4625 -32
+L 0x4630 pinta_fichas B fichas desde IX, separadas DE bytes: cuatro bytes al VDP por cada una que este en pantalla
+C 0x4634 bit 7: esta en pantalla
+C 0x463C tipo 0: ficha libre
+C 0x4640 el puerto del VDP, donde diga la BIOS
+C 0x4647 el VDP pinta los sprites una linea mas abajo
+C 0x4648 una Y de D0 cortaria la lista: esa se salta
+L 0x465E siguiente_ficha
+L 0x4666 cierra_lista
+C 0x4666 D0: ya no hay mas sprites
+C 0x4671 un contador que nadie mira
+C 0x467B en el editor no hay sonido
+C 0x467F un paso de musica
+L 0x4682 fin_del_cuadro
+C 0x4682 los registros, en el orden en que los guardo la BIOS
+C 0x4690 vuelve a dejar pasar las interrupciones
+L 0x4695 mira_stop A = bit 4, STOP suelto; bit 0, se acaba de apretar
+C 0x469A la fila entera, para quien llama
+C 0x469E lo de la vez anterior
+C 0x46A0 ya estaba apretado
+C 0x46A4 sigue suelto
+C 0x46A8 acaba de apretarse
+L 0x46AA mira_stop_apunta
+C 0x46AC apretado
+C 0x46B0 suelto
+L 0x46B2 mira_stop_guarda
+L 0x46B7 pausa STOP: calla, esconde los sprites y hace parpadear PAUSE hasta otro STOP
+C 0x46BE no se acaba de apretar
+C 0x46C1 con SELECT es la orden de abandonar
+C 0x46C7 en la portada no hay pausa
+C 0x46CA E1: el sonido se congela donde esta
+C 0x46D2 la Y del primer sprite
+C 0x46D5 D0: ninguno se ve
+C 0x46DA guarda lo que hay debajo del rotulo
+C 0x46DD fila 12, columna 13
+L 0x46E7 pausa_espera Sin interrupciones: aqui se queda parado
+C 0x46EC otro STOP: sigue
+C 0x46F2 cada 256 pasos, el rotulo
+L 0x46FB pausa_retarda
+C 0x4700 y a medias, el hueco
+L 0x4705 pausa_fin
+L 0x4707 pausa_rotulo
+C 0x4707 " PAUSE "
+L 0x470C pausa_hueco
+C 0x470C siete espacios
+L 0x470F pausa_pinta
+L 0x4719 pausa_sigue
+C 0x4719 E2: la musica sigue por donde iba
+C 0x471E lo que habia debajo
+D 0x4724 0x4732 texto_pausa " PAUSE " y siete espacios
+F 0x4724 7
+B 0x4732 ===== COLORES DE LA PORTADA =====
+L 0x4732 colores_portada Los colores de los dibujos de la portada, en los dos ultimos tercios
+C 0x4732 desde la letra 70
+C 0x4736 tramos: cuantos bytes, cuantas veces y donde estan
+L 0x4739 colores_tramo
+C 0x473A FF: se acabo
+L 0x4749 colores_vez
+L 0x474C colores_byte
+C 0x474F al segundo tercio
+C 0x4756 y al tercero
+D 0x476C 0x47BA tramos_portada Cuatro bytes por tramo: bytes, veces y direccion. FF acaba
+F 0x476C 4
+D 0x47BA 0x480D colores_tramos Los bytes de color de la portada: tinta y papel de cada linea
+F 0x47BA 8
+B 0x480D ===== PANTALLA, MANDO Y NUMEROS =====
+L 0x480D borra_variables Las fichas de los moviles, las de las rocas y las voces del sonido: 512 bytes
+C 0x4813 de E001 a E200
+L 0x481B esconde_sprites
+C 0x481B Y = D0 en los 32
+C 0x4827 la ficha de Gojira, sin color
+L 0x482B compara_16 HL contra DE. Nadie la llama
+C 0x482C la parte baja
+C 0x482E y la alta, con lo que se llevo
+L 0x4830 al_azar Un numero de 0 a A-1. Nadie la llama
+C 0x4836 el contador de refresco del Z80, dos veces
+C 0x483F sumado al numero de antes
+C 0x4843 dieciseis pasos de division por A
+C 0x4851 cabe
+L 0x4848 al_azar_paso
+L 0x4858 al_azar_cabe
+L 0x485B al_azar_otro
+L 0x4863 borra_pantalla Con espacios: las dos primeras filas y el resto
+C 0x4865 filas 0 y 1, el marcador
+L 0x486E borra_campo Todo menos las dos primeras filas
+C 0x4871 22 filas
+L 0x4879 borra_campo_menos_ultima Deja tambien la ultima, donde estan las vidas
+C 0x487C 21 filas
+L 0x4884 borra_portada Desde la fila 10: el dibujo de la portada, para poner el menu
+C 0x4887 14 filas
+L 0x488F reinicia_ram Borra los moviles y guarda el record. Nadie la llama
+C 0x488F el record, a salvo en los registros
+C 0x489F 1022 bytes: entra hasta las variables de E300
+C 0x48AC y el record a su sitio
+L 0x48B8 quita_moviles
+C 0x48BF el estado de la primera ficha
+L 0x48C2 quita_un_movil
+C 0x48C2 fuera de la pantalla
+L 0x48CA sin_interrupcion Registro 1 del VDP sin la interrupcion, con la pantalla como estuviera
+C 0x48CF bit 6: pantalla encendida
+C 0x48D1 sprites de 16 x 16
+L 0x48D7 escribe_reg1
+L 0x48DD con_interrupcion Lo mismo, dejando pasar la interrupcion
+C 0x48E4 el bit 5, la interrupcion
+L 0x48EC espera_e E veces 20.000 vueltas, para que arranque el motor del casete
+C 0x48EE 20.000
+L 0x48F1 espera_e_vuelta
+L 0x48FC espera_cuadros E veces 20 cuadros. Solo la usa codigo que nadie llama
+C 0x48FE veinte
+L 0x4900 espera_un_cuadro
+C 0x4905 un cuadro
+B 0x4914 El mando: los dos puertos y el teclado, todo junto en E300. 0 es apretado: bit 0 arriba, 1 abajo, 2 izquierda, 3 derecha, 4 boton A, 5 boton B
+L 0x4914 lee_mando
+C 0x4917 registro 15 del PSG: elige el puerto 1
+C 0x4920 lo que se aprieta en el
+C 0x4926 ahora el puerto 2
+C 0x4930 un 0 en cualquiera de los dos vale
+C 0x4935 fila 5
+C 0x493A Z
+C 0x493E como el boton A
+L 0x4940 mando_espacio
+C 0x4940 fila 8
+C 0x4945 la barra
+L 0x494B mando_x
+C 0x4950 X
+C 0x4954 como el boton B
+L 0x4956 mando_cursores
+C 0x495B cursor arriba
+L 0x4961 mando_abajo
+C 0x4961 cursor abajo
+L 0x4967 mando_izquierda
+C 0x4967 cursor izquierda
+L 0x496D mando_derecha
+C 0x496D cursor derecha
+L 0x4973 mando_direccion Las cuatro direcciones en un numero de 0 a 8: 4 quieto, 5 arriba, 3 abajo, 7 derecha, 1 izquierda
+C 0x4974 4: quieto
+C 0x497A arriba suma uno
+L 0x497C mando_dir_abajo
+C 0x4980 abajo lo quita
+L 0x4982 mando_dir_derecha
+C 0x4986 derecha suma tres
+L 0x4988 mando_dir_izquierda
+C 0x498C izquierda los quita
+L 0x498E mando_guarda
+L 0x4995 numero_de_dos A (0 a 99) en la pantalla HL, con espacio en vez del cero de delante
+C 0x4995 el espacio
+C 0x4999 se cuentan las decenas restando
+L 0x499B numero_decenas
+C 0x499F la que sobro
+C 0x49A2 sin decenas
+L 0x49A8 numero_con_decena
+L 0x49AA numero_pinta
+C 0x49AF "0"
+L 0x49B5 espera_cuadro Hasta la proxima interrupcion
+C 0x49BC al menos una
+L 0x49C3 apaga_pantalla
+L 0x49CE enciende_pantalla
+L 0x49D9 lee_vram A = el byte HL de la VRAM
+L 0x49E2 escribe_vram A en HL
+L 0x49EB rellena_vram BC bytes con A desde HL
+L 0x49F4 vram_a_ram
+L 0x49FD ram_a_vram
+B 0x4A06 ===== LA ENERGIA =====
+L 0x4A06 energia_llena 40 puntos: cinco letras de ocho
+C 0x4A06 las cinco letras enteras
+L 0x4A0D energia_llena_letra
+C 0x4A13 40 puntos
+L 0x4A1C energia_suma C puntos mas
+C 0x4A20 el tope esta en 64, pero 0x4AE8 lo baja luego a 40
+L 0x4A27 energia_suma_pinta
+L 0x4A31 pinta_energia Las letras 5B a 5F del ultimo tercio, punto a punto
+C 0x4A31 sus dibujos
+C 0x4A38 una letra, un byte: los puntos encendidos
+C 0x4A3B cinco letras
+L 0x4A3D pinta_energia_letra
+C 0x4A42 seis lineas iguales
+L 0x4A44 pinta_energia_linea
+C 0x4A4D y dos vacias
+L 0x4A4F pinta_energia_vacia
+C 0x4A5F sus colores
+C 0x4A67 20 o mas
+C 0x4A6C 10 o mas
+L 0x4A74 energia_azul
+C 0x4A74 azul
+L 0x4A7A energia_amarilla
+C 0x4A7A amarilla
+L 0x4A80 energia_roja
+C 0x4A80 roja: menos de 10
+L 0x4A83 energia_color
+C 0x4A83 azul la linea de arriba
+C 0x4A89 blanco el borde
+C 0x4A91 cuatro lineas del color que toque
+C 0x4AAF y azul la de abajo
+L 0x4ABA energia_quita C puntos menos. Si pilla a Gojira en mitad de un golpe, se quitan dos veces
+C 0x4ABA todavia no se ha repetido
+L 0x4ABE energia_quita_otra
+C 0x4AC5 quita
+C 0x4AC9 no baja de cero
+L 0x4ACA energia_apunta
+C 0x4AD5 la cuenta de su golpe
+C 0x4AD8 impar: esta golpeando
+C 0x4ADF ya van dos
+L 0x4AE8 energia_a_letras Los puntos, repartidos en cinco bytes de ocho bits
+C 0x4AEB nunca mas de 40
+L 0x4AF5 energia_reparte
+C 0x4AFB los cinco a cero
+C 0x4B02 vacia
+L 0x4B05 energia_un_punto
+C 0x4B05 entra un 1 por la izquierda
+C 0x4B09 y corre por los cinco bytes
+B 0x4B1C ===== GOJIRA (tipo 1) =====
+B 0x4B1C La ficha de un movil: +0 Y, +1 X, +2 dibujo, +3 color, +4 estado (7 en pantalla, 6 cayendo, 5 lanzado de un golpe, 4 roca avisada), +5 tipo, +6 que hacer (0 sube o baja, 1 anda, 2 se anima, 7 se borra), +7 y +8 lo que se mueve, +9 a +F la animacion, +10 la cuenta del golpe, +11 el giro, +13 una cuenta, +14 condenado por la bomba
+L 0x4B1C gojira
+C 0x4B1C ya esta en la escena
+C 0x4B27 aun quedan vidas
+C 0x4B2B se acabaron: silencio
+C 0x4B30 32 cuadros quieto
+L 0x4B32 gojira_pausa_1
+C 0x4B3B fuera todos
+C 0x4B3E la musica del final de la partida
+C 0x4B43 y 64 mas
+L 0x4B45 gojira_pausa_2
+C 0x4B51 GAME OVER
+L 0x4B54 gojira_entra Pinta la escena y lo pone en su sitio, con la energia llena
+C 0x4B5E el movil 1 es su golpe
+C 0x4B63 al probar una escena del editor
+C 0x4B68 aqui interesa que se monte como en una partida
+C 0x4B6B la escena
+C 0x4B75 40 de energia
+C 0x4B78 mira a la izquierda
+C 0x4B7C donde lo pone la escena
+C 0x4B7F su tipo, dibujo, color y animacion
+C 0x4B85 3584 vueltas, unos tres minutos: entonces sale el grande
+C 0x4B8C que ya no este, si lo habia
+C 0x4B92 la musica de empezar, que enlaza con la de siempre
+C 0x4B9A si no hay rocas, las puertas salen ya
+D 0x4B9D 0x4BA4 ficha_gojira Tipo, dibujo, color, pasos, cuadros por paso y tabla de la animacion
+F 0x4B9D 5,w1
+L 0x4BA4 gojira_vuelta
+C 0x4BA4 cayendo no obedece
+C 0x4BAD ni mientras golpea
+C 0x4BB1 mando y teclas
+C 0x4BB4 a que lados hay paso
+C 0x4BBD una rutina por direccion
+C 0x4BC5 la que toque
+D 0x4BC7 0x4BD9 tabla_direcciones Abajo e izquierda, izquierda, arriba e izquierda, abajo, quieto, arriba, abajo y derecha, derecha, arriba y derecha
+F 0x4BC7 w3
+L 0x4BD9 va_abajo_izquierda
+C 0x4BD9 primero, bajar
+C 0x4BE0 ha podido: no anda
+L 0x4BE2 va_izquierda
+L 0x4BE7 va_arriba_izquierda
+C 0x4BE7 primero, subir
+L 0x4BF2 va_abajo
+L 0x4BF7 va_arriba
+L 0x4BFC va_abajo_derecha
+L 0x4C05 va_derecha
+L 0x4C0A va_arriba_derecha
+L 0x4C15 gojira_sigue Lo que hace siempre, se mueva o no
+C 0x4C15 si no hay suelo, cae
+C 0x4C18 los pinchos matan
+C 0x4C1B y las puertas se cruzan
+C 0x4C21 18 y 1C son su espalda, en la escalera
+C 0x4C23 en la escalera no se golpea
+C 0x4C2C los dos botones
+C 0x4C30 alguno apretado: golpea
+L 0x4C33 golpe_listo
+C 0x4C33 hay que soltar el boton para dar otro
+L 0x4C38 anda_izquierda
+C 0x4C3B hay sitio
+C 0x4C3F ya miraba hacia ahi
+C 0x4C45 si no, que cambie de dibujo ya
+L 0x4C49 anda_izquierda_ya
+C 0x4C49 dos puntos por vuelta
+C 0x4C4D los dibujos mirando a la izquierda
+L 0x4C50 anda
+C 0x4C50 que se mueva de lado
+C 0x4C57 ya esta a la altura justa
+C 0x4C5E si no, se ajusta a la fila de letras
+L 0x4C65 anda_animado
+C 0x4C6F el ruido de los pasos
+L 0x4C75 mira_izquierda No hay sitio: se gira y mueve los pies
+L 0x4C7E anda_derecha
+C 0x4C81 hay sitio
+L 0x4C8F anda_derecha_ya
+C 0x4C93 los dibujos mirando a la derecha
+L 0x4C98 mira_derecha
+L 0x4CA1 sube
+C 0x4CA4 hay escalera por la que subir
+L 0x4CB1 sube_ya
+C 0x4CB1 dos puntos hacia arriba
+L 0x4CB5 trepa
+C 0x4CB5 los dibujos de espaldas
+C 0x4CBB se centra en la escalera
+C 0x4CC2 que se mueva en vertical
+L 0x4CC9 baja
+C 0x4CCC hay por donde bajar
+L 0x4CD9 baja_ya
+B 0x4CDF Tipo 3: Gojira, tocado por un enemigo. Pierde un punto de energia y en la misma vuelta vuelve a ser el
+L 0x4CDF gojira_tocado
+C 0x4CDF vuelve a su tipo
+C 0x4CE7 el enemigo que lo ha tocado lo mira: asi no lo toma por un golpe
+C 0x4CEA el golpe
+C 0x4CF3 un punto
+C 0x4CFC aun le queda: sigue como si nada
+C 0x4CFF sin energia pierde la vida
+C 0x4D02 en rojo
+L 0x4D07 empieza_golpe Pone en marcha el golpe de quien lleve IX: su golpe es la ficha siguiente
+C 0x4D07 ya esta fuera
+C 0x4D0C no se ha soltado el boton
+C 0x4D11 dos vueltas de golpe
+C 0x4D15 el ruido del golpe
+B 0x4D1B ===== CAER, SUBIR Y TOPAR =====
+L 0x4D1B mira_caida_roca Para las rocas: la lista de lo que no sujeta empieza cuatro letras mas alla, y entra la hierba
+C 0x4D1B cuatro mas alla
+L 0x4D22 mira_caida Si no pisa nada solido empieza a caer
+C 0x4D25 solo cuando esta justo en una columna
+L 0x4D30 mira_caida_ya
+C 0x4D30 la lista normal
+L 0x4D34 mira_pies
+C 0x4D37 las letras de debajo de sus pies
+C 0x4D44 la que pisa con el lado izquierdo
+C 0x4D45 las que no sujetan
+C 0x4D50 diecinueve
+C 0x4D56 sujeta
+C 0x4D59 y con el derecho
+C 0x4D5A las que no sujetan por ese lado
+C 0x4D70 las rocas no se agarran a la escalera
+C 0x4D7A cualquier otro si: con escalera a la altura del cuerpo no cae
+L 0x4D90 cae
+C 0x4D90 ya venia cayendo
+C 0x4DA0 la altura, a multiplo de cuatro: es lo que baja por vuelta
+L 0x4DA5 cae_ya
+C 0x4DA5 cuatro puntos por vuelta
+C 0x4DAC nada de andar
+C 0x4DAE solo bajar
+L 0x4DB8 pisa_suelo
+C 0x4DB8 venia cayendo
+L 0x4DBE deja_de_caer
+L 0x4DC3 aterriza
+C 0x4DC6 a la altura justa
+L 0x4DCD letras_de H = Y, L = X. Devuelve en B, C, D y E las cuatro letras de la pantalla que hay ahi: arriba izquierda, arriba derecha, abajo izquierda y abajo derecha
+C 0x4DCF la fila: Y entre ocho
+C 0x4DD8 una fila antes
+L 0x4DDB letras_fila
+L 0x4DE2 letras_columna
+C 0x4DE5 la columna: X entre ocho
+C 0x4DEB la pantalla
+C 0x4DF7 arriba a la izquierda
+C 0x4DFC arriba a la derecha
+C 0x4DFD la fila de abajo
+C 0x4E0B donde esta, para quien lo quiera
+L 0x4E0F estrena_ficha DE: X e Y; HL: tipo, dibujo, color, pasos, cuadros por paso y tabla
+C 0x4E3A en pantalla
+C 0x4E42 la animacion, desde ya
+B 0x4E47 A donde puede ir desde donde esta, en E344: bit 0 subir, 1 bajar, 2 izquierda, 3 derecha
+L 0x4E47 mira_pasos
+C 0x4E4E arriba del todo no se puede subir
+C 0x4E56 las letras a la altura de los pies
+C 0x4E67 las cuatro de la escalera
+C 0x4E6D no es escalera por la izquierda
+C 0x4E78 ni por la derecha
+L 0x4E7C mira_subir_abajo
+C 0x4E7D o las dos de debajo
+L 0x4E92 mira_subir_techo
+C 0x4E95 un punto por encima de la cabeza
+C 0x4EA1 las que hacen de techo
+C 0x4EBB puede subir
+L 0x4EBD mira_bajar
+C 0x4EC0 justo debajo de los pies
+C 0x4ECD por las que se puede bajar: escalera y todo lo que no sujeta
+C 0x4ED0 23
+C 0x4EE5 puede bajar
+L 0x4EE7 mira_izquierda_paso
+C 0x4EED un punto a su izquierda
+C 0x4EF3 las que cierran el paso
+C 0x4EFB para una roca la lista es mas larga
+C 0x4F03 diez para los demas
+L 0x4F08 mira_izquierda_roca
+C 0x4F08 doce para una roca: tambien la para la casa de los enemigos
+L 0x4F0B mira_izquierda_ya
+C 0x4F0F cerrado por abajo
+L 0x4F26 mira_izquierda_roca_2
+C 0x4F26 catorce: y un objeto
+L 0x4F29 mira_izquierda_ya_2
+C 0x4F31 puede ir a la izquierda
+L 0x4F33 mira_derecha_paso
+C 0x4F39 un punto a su derecha
+L 0x4F55 mira_derecha_roca
+L 0x4F58 mira_derecha_ya
+L 0x4F72 mira_derecha_roca_2
+L 0x4F75 mira_derecha_ya_2
+C 0x4F7C puede ir a la derecha
+L 0x4F7F mira_puerta Si esta encima de una flecha, apunta cuanto cambia el numero de la escena
+C 0x4F8B la flecha de arriba
+C 0x4F90 -7: el mapa tiene siete escenas por fila
+L 0x4F95 mira_puerta_abajo
+C 0x4F9A +7
+L 0x4F9F mira_puerta_izquierda
+C 0x4FA4 -1
+L 0x4FA9 mira_puerta_derecha
+C 0x4FAD +1
+L 0x4FB0 mira_puerta_si
+C 0x4FB3 en una puerta
+D 0x4FB6 0x4FBA letras_escalera Las cuatro letras de la escalera
+D 0x4FBA 0x4FD1 no_sujeta_izquierda Lo que no sujeta por el lado izquierdo: Gojira y los enemigos usan los 19 primeros, las rocas los 19 ultimos (con la hierba, 6C a 6F, y sin la casa de los enemigos, 7C a 7F)
+F 0x4FBA 4,15,4
+D 0x4FD1 0x4FEC no_sujeta_derecha Lo mismo por el lado derecho. 0x4ED8 la lee desde la escalera y 0x4D5A cuatro letras despues
+F 0x4FD1 4,19,4
+D 0x4FEC 0x4FFA cierra_izquierda Lo que no deja pasar hacia la izquierda: diez letras, y cuatro mas para las rocas
+F 0x4FEC 10,4
+D 0x4FFA 0x5008 cierra_derecha Lo que no deja pasar hacia la derecha
+F 0x4FFA 10,4
+D 0x5008 0x5012 hace_de_techo Lo que no deja subir
+D 0x5012 0x501E pasos_gojira Dibujo y color de cada paso: dos a la izquierda, dos a la derecha y dos de espaldas
+F 0x5012 4
+B 0x501E ===== LA RUEDA DE LAS FICHAS =====
+L 0x501E mueve_rocas
+C 0x501E diez rocas
+L 0x5026 mueve_moviles
+C 0x5026 doce moviles
+L 0x502C mueve_ficha
+C 0x5032 ficha libre
+C 0x5039 una rutina por tipo
+C 0x5042 una direccion de la RAM no puede ser: se salta
+C 0x5047 la vuelta, a mano
+L 0x504C despues_del_tipo
+C 0x504C cumple lo que haya apuntado en +6
+L 0x504F ficha_siguiente
+C 0x504F ordenes gastadas
+C 0x5063 no hay enemigos parados
+L 0x506C se_acabo_el_reloj
+C 0x506D el tictac tambien para
+L 0x5070 nadie_tocado
+D 0x5075 0x509D tabla_tipos Los veinte tipos: nada, Gojira, golpe, Gojira tocado, enemigo 4, lanzado, enemigo 6, roca, enemigos 8 y 9, roca rota, estallido, empujado, enemigo D, roca con objeto, objeto, los dos del fuego y los dos del grande
+F 0x5075 w4
+L 0x509D tipo_nada
+L 0x509E cumple Mueve, anima o borra segun los bits de +6
+C 0x50A1 borrarse
+C 0x50A5 subir o bajar
+C 0x50AA andar
+C 0x50AF animarse
+L 0x50B4 fuera_de_pantalla
+C 0x50B4 ya no se ve
+L 0x50BD mueve_y
+C 0x50C7 por debajo de la pantalla
+C 0x50CA y sin haber salido por arriba
+L 0x50D0 mueve_x
+C 0x50D8 el signo, a 16 bits
+L 0x50E0 mueve_x_derecha
+L 0x50E2 mueve_x_ya
+C 0x50E7 se sale por la izquierda
+C 0x50EB o por la derecha
+L 0x50F0 anima
+C 0x50F0 todavia no toca cambiar
+C 0x50FD dos bytes por paso: dibujo y color
+C 0x5118 ya estan todos
+C 0x511C desde el primero
+B 0x5125 ===== LOS PUNTOS =====
+L 0x5125 pinta_puntos
+C 0x5125 fila 0, columna 23
+L 0x512B pinta_bcd Tres bytes, dos cifras en cada uno, con espacios en vez de los ceros de delante
+C 0x512D aun no ha salido ninguna cifra
+L 0x513B pinta_bcd_byte
+C 0x513B la cifra de la izquierda
+C 0x5143 no es cero
+C 0x5149 un cero de en medio si se pinta
+L 0x514F pinta_bcd_cifra
+L 0x5157 pinta_bcd_derecha
+C 0x515A y la de la derecha
+L 0x5169 pinta_bcd_cifra_2
+L 0x5171 pinta_bcd_siguiente
+L 0x5179 record_al_tope Pasados los 999.999 el que se queda en el tope es el record; los puntos vuelven a empezar
+L 0x5185 mira_record
+C 0x518D compara de abajo arriba, arrastrando
+L 0x518E mira_record_byte
+C 0x5196 no lo pasa
+C 0x5197 los puntos son el record nuevo
+L 0x51A2 pinta_record
+C 0x51A2 fila 0, columna 6
+L 0x51AB suma_puntos C: la entrada de la tabla. En pantalla llevan un cero mas
+C 0x51AF probando una escena no se cuentan
+C 0x51B0 este valor no se usa
+C 0x51B5 tres bytes por entrada
+C 0x51C2 cuentas en decimal
+C 0x51D1 se ha pasado de 999.999
+D 0x51E1 0x51FF tabla_puntos Diez cantidades, la parte baja delante: 1, 2, 3, 4, 5, 100, 100, 1000, 1 y 80. Se usan la 0, 1, 2, 4 y 6
+F 0x51E1 3
+D 0x51FF 0x5202 tope_record 999.999
+B 0x5202 ===== LAS ESCENAS =====
+B 0x5202 80 bytes por escena: diez filas de dieciseis medias casillas, de las que se pintan quince. 0 vacio, 1 roca, 2 y 6 piedra, 3 hierba, 4 escalera, 5 pinchos, 7 casa de los enemigos, 8 a B puertas (arriba, abajo, izquierda y derecha), C Gojira, D roca con objeto. La que sobra en la primera fila dice que objeto es
+L 0x5202 monta_escena
+C 0x5208 las diez fichas de rocas
+C 0x520F se llenan de la ultima a la primera
+C 0x5216 nueve rocas como mucho
+C 0x5219 dos casas
+C 0x521C un Gojira
+C 0x5221 y una roca con objeto
+C 0x5229 FF: esa puerta no esta
+C 0x522B las cuatro
+C 0x5230 donde estan los datos
+C 0x5234 marca de primera fila
+C 0x5237 fila 3 de la pantalla, columna 1
+C 0x523A diez filas
+L 0x523C monta_fila
+C 0x523D siete parejas de casillas, y una suelta
+L 0x523F monta_pareja
+C 0x5240 las del editor estan en la VRAM
+L 0x5249 monta_de_vram
+L 0x524E monta_izquierda
+C 0x524E la casilla de la izquierda
+C 0x5255 en el editor se pinta todo tal cual
+C 0x525A Gojira
+C 0x525F casa
+C 0x5264 roca
+C 0x5269 roca con objeto
+C 0x5270 puerta: se apunta y no se pinta
+L 0x5275 monta_izquierda_pinta
+C 0x5276 E y F no son nada
+L 0x527B monta_izquierda_ya
+C 0x527E cuatro letras por casilla
+L 0x5292 monta_de_vram_2
+L 0x5297 monta_derecha
+C 0x5297 la casilla de la derecha
+C 0x52A3 Gojira
+C 0x52A8 casa
+C 0x52AD roca
+C 0x52B2 roca con objeto
+C 0x52B9 puerta
+L 0x52BE monta_derecha_pinta
+L 0x52C4 monta_derecha_ya
+C 0x52D8 la columna quince
+L 0x52E1 monta_de_vram_3
+L 0x52E6 monta_ultima
+C 0x52E7 solo en la primera fila
+C 0x52ED los tres bits de abajo: el objeto de la escena
+L 0x52F5 monta_ultima_otra
+L 0x52F6 monta_ultima_casilla
+C 0x5302 Gojira
+C 0x5307 casa
+C 0x530C roca
+C 0x5311 roca con objeto
+L 0x531D monta_ultima_pinta
+L 0x5323 monta_ultima_ya
+C 0x5330 la fila de casillas siguiente
+C 0x5339 el dibujo del objeto que toca, en su sitio
+L 0x533D apunta_gojira_izquierda
+C 0x533E por donde seguir
+L 0x5343 apunta_gojira_derecha
+L 0x5349 apunta_gojira_ultima
+L 0x534D apunta_gojira
+C 0x5351 ya hay uno: este se borra
+C 0x535C su X y su Y
+L 0x5365 apunta_gojira_no
+L 0x5369 apunta_casa Las dos primeras; las demas se borran
+C 0x5374 su sitio en puntos
+C 0x537F dos bytes por casa
+L 0x5389 borra_casilla Cambia por un 0 la casilla que guardo en la pila quien ha llamado
+C 0x5389 la direccion de vuelta
+C 0x538A la casilla
+C 0x538B vacia
+L 0x538F roca_especial_derecha La de la mitad baja: se pinta como una roca cualquiera
+C 0x5394 1: una roca normal
+L 0x539B roca_especial_izquierda
+C 0x53A0 lo mismo en la mitad alta
+L 0x53A5 roca_especial
+C 0x53A8 solo la primera
+C 0x53B2 tipo E: roca con objeto
+L 0x53B7 puerta_izquierda
+L 0x53C7 puerta_derecha
+L 0x53CD apunta_puerta Solo vale la primera de cada clase, y queda escondida
+C 0x53CF no es la de arriba
+C 0x53D4 FF: todavia no hay ninguna
+L 0x53DC apunta_puerta_abajo
+L 0x53EA apunta_puerta_izquierda
+L 0x53F8 apunta_puerta_derecha
+L 0x5403 apunta_roca
+C 0x5407 de la decima en adelante, se borran
+L 0x540E estrena_roca
+C 0x540E su sitio en la pantalla
+C 0x5415 y en puntos, para el sprite
+C 0x541E tipo 7: roca
+C 0x5429 que mire enseguida si tiene suelo
+C 0x542D el dibujo de la roca
+C 0x5431 gris
+C 0x5435 la ficha anterior
+L 0x543C pantalla_a_puntos De la direccion en la pantalla a X (B) e Y (C)
+C 0x5440 la pantalla
+L 0x544C a_puntos_fila
+C 0x5450 no es esta fila
+C 0x5452 la fila tiene 32
+C 0x5458 por ocho
+L 0x5465 a_puntos_siguiente
+L 0x5468 pinta_casilla A: cuatro veces el numero de la casilla. Cuatro letras seguidas en HL: arriba izquierda, abajo izquierda, arriba derecha, abajo derecha
+C 0x5468 las casillas empiezan en la letra 60
+C 0x5477 la fila de abajo
+L 0x5487 datos_de_escena DE = donde estan los 80 bytes de la escena E30A
+C 0x548E las del editor, en la VRAM
+C 0x5492 80 bytes antes de la primera, que esta en B000
+L 0x5497 datos_en_vram Seis tramos de nueve escenas
+L 0x549A datos_en_vram_tramo
+C 0x549A nueve por tramo
+L 0x54A3 datos_en_vram_ya
+L 0x54AD datos_suma
+C 0x54AD 80 bytes cada una
+L 0x54B2 datos_suma_otra
+D 0x54B9 0x54C5 tramos_vram 80 bytes antes de cada hueco: 0500, 0D00, 1500, 2500, 2D00 y 3500
+F 0x54B9 w3
+L 0x54C5 prepara_escena
+C 0x54CB vidas en el marcador
+C 0x54DB el reparto de siempre
+L 0x54E2 reparte_tipos
+C 0x54E2 16: cuatro de mas. Lee los primeros bytes de la rutina siguiente y los escribe donde van las rocas, que se borran luego
+L 0x54EB reparte_un_tipo
+D 0x54F7 0x5503 reparto Los tipos de las doce fichas: Gojira y su golpe, enemigos 4 y 6 con el suyo, 8, 9 y D; las tres ultimas, para el grande
+F 0x54F7 12
+B 0x5503 ===== LOS CHOQUES =====
+L 0x5503 choques Gojira y su golpe contra las diez fichas restantes
+C 0x5507 las dos primeras
+L 0x5509 choques_uno
+C 0x5510 la tercera ficha
+C 0x5517 diez
+L 0x5519 choques_otro
+C 0x551D un estallido no choca
+C 0x5521 ni el que ya va lanzado
+L 0x5533 choques_siguiente
+L 0x553B choques_uno_siguiente
+L 0x5542 choque Cada uno pasa al tipo que le toca por haber chocado
+C 0x5547 en que se convierte
+L 0x555B se_tocan IX e IY, con lo que mide cada dibujo. Acarreo: si
+C 0x555B primero, de alto
+C 0x5561 dos bytes por dibujo, y los dibujos van de cuatro en cuatro
+C 0x5583 se pisan de alto?
+C 0x5587 y ahora de ancho
+L 0x55B3 se_pisan Dos tramos, D a E y B a C
+C 0x55B4 el que empieza antes, delante
+L 0x55BD se_pisan_ya
+C 0x55BD acarreo si el segundo empieza antes de que acabe el primero
+D 0x55C0 0x5638 anchos Desde que punto y cuantos ocupa de ancho cada dibujo. Todos enteros menos el punio (20 y 24)
+F 0x55C0 8
+D 0x5638 0x56B0 altos Lo mismo, de alto
+F 0x5638 8
+D 0x56B0 0x56C4 tras_un_choque Tipo que le queda a cada uno al chocar con Gojira o con su golpe: Gojira pasa a 3, los enemigos a 5 (lanzados) y el 8 a C (solo empujado)
+F 0x56B0 10
+D 0x56C4 0x56D8 tras_una_roca Tipo que le queda al que pilla una roca: B, estallido, Gojira y todos los enemigos menos los que ya van lanzados
+F 0x56C4 10
+L 0x56D8 choques_rocas Cada roca en marcha contra las nueve primeras fichas: el grande se libra
+L 0x56DE choques_roca
+C 0x56DF la que esta quieta es fondo y no aplasta
+C 0x56E8 roca
+C 0x56EC roca con objeto
+L 0x56F2 choques_roca_si
+L 0x56FB choques_roca_otro
+C 0x5705 ese ya estalla
+L 0x5711 choques_roca_siguiente
+L 0x5718 choques_roca_ultima
+L 0x5723 aplasta
+C 0x5730 no es de los que estallan
+C 0x5733 era Gojira?
+C 0x573C cuatro vueltas por dibujo del estallido
+C 0x5740 el primer dibujo del estallido
+C 0x574C el ruido
+C 0x5751 30 puntos
+L 0x5757 aplasta_a_gojira
+C 0x575D una vida menos
+L 0x5767 roca_toca
+C 0x5780 la roca es un cuadrado entero de 16
+B 0x57A7 ===== EL GOLPE (tipo 2) =====
+B 0x57A7 Vale para el punio de Gojira y para el fogonazo de los enemigos 4 y 6: es la ficha que va detras de la suya, y lee sus datos con indices negativos
+L 0x57A7 golpe
+C 0x57A7 la cuenta del golpe, en la ficha de quien golpea
+C 0x57AB no esta golpeando
+L 0x57B0 golpe_fuera
+L 0x57B5 golpe_sigue
+C 0x57B5 quien golpea ya no esta
+C 0x57BC o va lanzado
+C 0x57CC hacia donde mira
+C 0x57D5 no cabe en la pantalla
+C 0x57DA a su derecha
+C 0x57DC el punio a la derecha
+L 0x57DE golpe_pon
+C 0x57E4 del mismo color
+C 0x57F7 los enemigos no mueven piedras: lo de debajo es solo para Gojira
+C 0x5805 no es un objeto
+C 0x5807 que letra ha alcanzado, para saber donde empieza la casilla. 66: la roca, arriba a la derecha
+C 0x580F 96: lo mismo, de un objeto
+C 0x5817 67: abajo a la derecha
+C 0x5821 64: arriba a la izquierda
+C 0x5831 65: abajo a la izquierda
+L 0x5842 golpe_objeto_65
+L 0x5844 golpe_65
+C 0x5844 una fila mas arriba
+L 0x584A golpe_objeto_66
+L 0x584C golpe_66
+L 0x584F golpe_objeto_67
+L 0x5851 golpe_67
+C 0x5851 una fila mas arriba y una columna menos
+L 0x5857 golpe_objeto_64_abajo
+L 0x5859 golpe_64_abajo
+L 0x585F golpe_objeto_65_abajo
+L 0x5861 golpe_65_abajo
+L 0x5864 golpe_objeto_66_abajo
+L 0x5866 golpe_66_abajo
+L 0x586C golpe_objeto_64
+L 0x586E golpe_a_la_casilla HL es la esquina de la casilla; C, 1 si es un objeto
+C 0x586E un golpe, una piedra: se acabo este
+C 0x5875 que roca es
+C 0x5879 no es ninguna
+C 0x587C que la empuje
+C 0x5880 hacia el mismo lado
+C 0x5887 es una roca, no un objeto
+C 0x5891 borra el objeto de la pantalla
+C 0x5894 y su ficha
+C 0x5898 por si era lo ultimo que quedaba
+C 0x589B 1000 puntos
+C 0x58A4 una rutina por objeto
+D 0x58AA 0x58B6 tabla_objetos Lo que hace cada uno: reloj, corazon, bomba, llave, fuego y MINIRA
+F 0x58AA w6
+L 0x58B6 objeto_reloj
+C 0x58B6 255 vueltas, casi trece segundos: los enemigos no se mueven
+C 0x58BE dos marcas que lee la partitura del tictac
+C 0x58C3 el tictac
+L 0x58CB objeto_corazon
+C 0x58CB diez puntos de energia
+L 0x58D3 objeto_bomba
+C 0x58D3 quince colores
+L 0x58D5 bomba_destello
+C 0x58DB el registro 7: el color del borde y del fondo
+C 0x58E5 los siete moviles que van detras de Gojira y su golpe
+L 0x58ED bomba_condena
+C 0x58ED condenado: estalla en su proxima vuelta
+L 0x58F7 objeto_llave
+C 0x58FA las puertas salen aunque queden rocas
+L 0x58FF objeto_fuego
+C 0x58FF el golpe pasa a ser fuego
+C 0x5908 seis disparos
+L 0x5910 objeto_minira Nada: el final ya ha empezado al abrirse la roca
+L 0x5913 objeto_hecho
+L 0x5915 golpe_avisa_encima
+C 0x5916 la casilla de encima
+C 0x591D no hay ninguna roca
+C 0x591F que mire si se ha quedado sin suelo
+L 0x5923 golpe_quedan
+C 0x5923 quedan rocas?
+L 0x5927 borra_en_pantalla
+L 0x592C golpe_izquierda
+C 0x592D no cabe
+C 0x5933 el punio a la izquierda
+L 0x5938 golpe_no_cabe
+L 0x5940 busca_roca IY = la roca que esta en HL. Acarreo: la hay
+L 0x594A busca_roca_otra
+L 0x5961 busca_roca_siguiente
+B 0x5968 ===== LOS ENEMIGOS =====
+B 0x5968 Entran por una de las casas y vuelven a salir por ella cada vez que mueren. En la ROM no tienen nombre
+L 0x5968 enemigo_4 Tipo 4, amarillo: persigue y lanza un fogonazo
+C 0x5968 la bomba o el reloj
+C 0x596F ya ha salido
+C 0x5974 aun no le toca
+C 0x5975 por que casa
+L 0x597E enemigo_4_vuelta
+C 0x597E cayendo no piensa
+C 0x5984 sus dibujos a la izquierda, a la derecha y de espaldas
+L 0x5990 enemigo_4_sigue
+C 0x5996 lo tiene a tiro?
+B 0x599A Tipo 5: un enemigo que acaba de chocar con Gojira. Si ha sido un golpe, sale lanzado hasta el borde
+L 0x599A lanzado
+C 0x59A0 ya va por el aire
+C 0x59A6 en esta vuelta Gojira ha perdido energia: lo ha tocado el
+C 0x59AF con el fuego no se libra
+C 0x59B6 si a la vez habia golpe, vale el golpe
+L 0x59BA lanzado_nada
+C 0x59BA vuelve a lo suyo
+L 0x59C5 lanzado_mira_fuego
+C 0x59CD quemado: estalla
+L 0x59D5 lanzado_empieza
+C 0x59DA hacia donde mira Gojira
+C 0x59E1 siete puntos por vuelta
+L 0x59E5 lanzado_derecha
+L 0x59E7 lanzado_ya
+C 0x59EE 10 puntos
+L 0x59F3 lanzado_vuela
+C 0x59F3 de lado y en vertical a la vez, sin mirar paredes
+L 0x59F8 lanzado_no_esta
+D 0x59FF 0x5A06 ficha_enemigo_4 Tipo, dibujo, color, pasos, cuadros por paso y tabla
+F 0x59FF 5,w1
+D 0x5A06 0x5A12 pasos_enemigo_4 Izquierda, derecha y espaldas
+F 0x5A06 4
+B 0x5A12 Tipo C: el enemigo 8 despues de un golpe. No sale lanzado: retrocede ocho pasos
+L 0x5A12 empujado
+C 0x5A15 el fuego si acaba con el
+L 0x5A28 empujado_mira
+C 0x5A2B ya esta retrocediendo
+C 0x5A36 solo si pisa una fila justa
+L 0x5A47 empujado_nada
+L 0x5A52 empujado_empieza
+C 0x5A5B hacia donde mira Gojira, y a su velocidad
+C 0x5A61 ocho vueltas
+C 0x5A68 la X, par
+L 0x5A6D empujado_vuelta
+C 0x5A7A hay sitio a la derecha
+L 0x5A7E empujado_para
+L 0x5A88 empujado_izquierda
+L 0x5A8E empujado_anda
+C 0x5A98 que se mueva de lado
+C 0x5A9C y si se queda sin suelo, cae
+L 0x5AA6 enemigo_6 Tipo 6, gris: igual que el 4, con tres dibujos al andar
+C 0x5AA6 la bomba o el reloj
+C 0x5AAF aun no le toca
+L 0x5ABC enemigo_6_vuelta
+C 0x5AC2 sus dibujos a la izquierda, a la derecha y de espaldas
+L 0x5ACE enemigo_6_sigue
+C 0x5AD4 lo tiene a tiro?
+C 0x5ADD de lado son tres dibujos
+L 0x5AE2 enemigo_6_trepa
+C 0x5AE2 y en la escalera, dos
+D 0x5AE7 0x5AEE ficha_enemigo_6 Tipo, dibujo, color, pasos, cuadros por paso y tabla
+F 0x5AE7 5,w1
+D 0x5AEE 0x5B00 pasos_enemigo_6 Izquierda, derecha y espaldas, de tres en tres
+F 0x5AEE 6
+L 0x5B00 enemigo_8 Tipo 8, azul: a golpes solo se le aparta
+C 0x5B09 aun no le toca
+L 0x5B16 enemigo_8_vuelta
+C 0x5B1C sus dibujos
+L 0x5B28 enemigo_8_sigue
+D 0x5B2F 0x5B36 ficha_enemigo_8 Tipo, dibujo, color, pasos, cuadros por paso y tabla
+F 0x5B2F 5,w1
+D 0x5B36 0x5B42 pasos_enemigo_8 Izquierda, derecha y espaldas
+F 0x5B36 4
+L 0x5B42 enemigo_9 Tipo 9, amarillo: cuando esta a la altura de Gojira corre cuatro puntos por vuelta
+L 0x5B58 enemigo_9_vuelta
+L 0x5B6A enemigo_9_sigue
+C 0x5B70 no estan a la misma altura
+C 0x5B76 solo con la X par
+C 0x5B7D hacia la derecha
+C 0x5B84 la X, a multiplo de cuatro, para no saltarse las columnas
+L 0x5B96 enemigo_9_corre_izquierda
+C 0x5B96 -4
+L 0x5B9A enemigo_9_derecha
+L 0x5BB1 enemigo_9_corre_derecha
+L 0x5BB3 enemigo_9_corre
+L 0x5BB6 enemigo_9_cae
+D 0x5BBD 0x5BC4 ficha_enemigo_9 Tipo, dibujo, color, pasos, cuadros por paso y tabla
+F 0x5BBD 5,w1
+D 0x5BC4 0x5BD0 pasos_enemigo_9 Izquierda, derecha y espaldas
+F 0x5BC4 4
+B 0x5BD0 A donde va un enemigo: se acerca a Gojira de lado si puede, y si no, por la escalera
+L 0x5BD0 persigue BC, DE y HL: sus dibujos a la izquierda, a la derecha y de espaldas
+C 0x5BDB a que lados hay paso
+C 0x5BE4 de lado solo se decide con los pies en una fila justa
+L 0x5BEC persigue_de_lado
+C 0x5BEC acaba de girar por no poder: que no se arrepienta
+C 0x5BF8 esta en su misma columna
+C 0x5BFB Gojira esta a la izquierda
+C 0x5BFD hay paso a la derecha
+L 0x5C01 persigue_derecha
+L 0x5C05 persigue_anda
+C 0x5C05 andar y animarse
+C 0x5C13 la altura justa
+L 0x5C1C persigue_mira_izquierda
+L 0x5C20 persigue_izquierda
+L 0x5C26 persigue_escalera
+C 0x5C2B solo en el centro de una casilla
+C 0x5C3B a la misma altura
+C 0x5C3E Gojira esta mas abajo
+C 0x5C40 puede subir
+L 0x5C44 persigue_sube
+L 0x5C48 persigue_trepa
+C 0x5C48 en vertical y animarse
+L 0x5C58 persigue_mira_baja
+L 0x5C5C persigue_baja
+L 0x5C62 persigue_olvida
+C 0x5C65 ha andado: se olvida del ultimo giro
+L 0x5C73 persigue_olvida_2
+L 0x5C7F persigue_quieto
+L 0x5C96 persigue_dibujo
+C 0x5C96 trepa: de espaldas
+L 0x5CA0 persigue_dibujo_lado
+L 0x5CAD persigue_dibujo_derecha
+L 0x5CB1 persigue_dibujo_pon
+C 0x5CBC se mueve: ya esta
+C 0x5CC2 no se mueve: sigue hacia donde iba
+L 0x5CD3 atascado_izquierda
+L 0x5CD6 atascado_izquierda_ya
+C 0x5CD6 y que lo recuerde un rato
+L 0x5CDD atascado_derecha
+L 0x5CE3 atascado_derecha_2
+L 0x5CE7 atascado_derecha_ya
+L 0x5CEE atascado_escalera
+L 0x5D03 atascado_sube
+L 0x5D07 atascado_sube_ya
+L 0x5D0E atascado_baja
+L 0x5D19 dispara Fogonazo si Gojira esta a su altura y a menos de 32 puntos, una de cada cuatro veces
+C 0x5D1C ya hay uno
+C 0x5D29 a la misma altura
+C 0x5D34 sin signo
+L 0x5D36 dispara_cerca
+C 0x5D36 32 puntos
+C 0x5D39 al azar: el contador de refresco del Z80
+C 0x5D3B una de cada cuatro
+L 0x5D41 bomba_o_reloj Si lo ha condenado la bomba, estalla; si corre el reloj, no hace nada. En los dos casos no vuelve a la rutina del enemigo
+C 0x5D45 no esta condenado
+C 0x5D4B fuera la vuelta
+L 0x5D54 mira_reloj
+C 0x5D59 parado: fuera la vuelta
+L 0x5D5B mira_pinchos Los pinchos matan a cualquiera
+C 0x5D69 74 y 76: las dos letras de arriba
+C 0x5D6F arriba a la izquierda
+C 0x5D7A arriba a la derecha
+C 0x5D85 abajo a la izquierda
+C 0x5D90 abajo a la derecha
+L 0x5D93 muere
+C 0x5D96 Gojira
+C 0x5D9A 20 puntos
+L 0x5D9F estalla
+C 0x5DA3 tipo B
+C 0x5DAB el primer dibujo del estallido
+C 0x5DB7 el ruido
+L 0x5DBD pierde_vida
+C 0x5DC1 probando una escena no se gastan
+L 0x5DCD pierde_vida_pinta
+D 0x5DD2 0x5DD8 letras_roca_y_pinchos 0x5D69 usa las dos ultimas, 74 y 76, que son los pinchos. Las cuatro de la roca (64 a 67) no las lee nadie
+L 0x5DD8 espera_turno De uno en uno. La cuenta es de 60, pero la bajan a la vez todos los que esperan: con cinco fuera entran deprisa, y el ultimo tarda tres segundos
+C 0x5DE2 para que quien llama vea que no es cero
+L 0x5DE4 turno
+C 0x5DE4 60 para el siguiente
+L 0x5DEA elige_casa DE = X e Y de la casa por la que sale
+C 0x5DED las dos casas estan
+C 0x5DF1 hay una
+C 0x5DF3 no hay ninguna: no sale nadie
+L 0x5DF5 casa_segunda
+L 0x5DF9 casa_cualquiera
+C 0x5DF9 a cara o cruz, con el contador de refresco del Z80
+B 0x5E03 ===== LAS ROCAS (tipos 7 y E) =====
+B 0x5E03 Quieta, una roca es fondo: cuatro letras. Al moverse se borra del fondo y pasa a ser un sprite, hasta que se para. En su ficha, +9 y +A dicen donde esta en la pantalla y +C que tapaba (bit 0, la mitad de abajo de una escalera; 1, hay escalera debajo; 2, pinchos debajo; 3, estaba entera sobre una escalera)
+L 0x5E03 roca
+C 0x5E08 esta en marcha
+C 0x5E0F la acaban de empujar
+C 0x5E12 nadie la ha avisado: no gasta tiempo mirando
+C 0x5E15 tiene suelo?
+C 0x5E22 la primera vez se da otra vuelta de margen
+L 0x5E29 roca_quieta
+C 0x5E2D aviso atendido
+L 0x5E32 roca_arranca
+C 0x5E32 el ruido de la roca
+C 0x5E3B ahora es un sprite
+C 0x5E46 y la de encima?
+C 0x5E4F que mire tambien
+L 0x5E53 roca_borra_fondo
+L 0x5E5F roca_empujada
+C 0x5E62 hay sitio a ese lado?
+C 0x5E6C a la izquierda
+C 0x5E70 cuatro puntos por vuelta
+L 0x5E76 roca_empujada_derecha
+L 0x5E80 roca_se_rompe No hay sitio: se rompe
+C 0x5E84 el primer dibujo de la roca rota
+C 0x5E99 tipo A
+C 0x5E9D llevaba un objeto
+L 0x5EA1 repone_fondo Borra la roca de la pantalla y vuelve a pintar el trozo de escalera que tapaba, si lo habia
+C 0x5EA5 debajo habia pinchos
+C 0x5EAB no estaba entera sobre una escalera
+L 0x5EB2 repone_escalera
+C 0x5EB2 la escalera
+L 0x5EBA repone_arriba
+C 0x5EBE no tapaba la escalera a medias
+C 0x5EC6 la casilla de encima
+L 0x5ED0 repone_abajo
+C 0x5ED4 no hay escalera debajo
+C 0x5EE6 la de debajo
+L 0x5EE6 repone_abajo_ya
+L 0x5EEC repone_vacio
+L 0x5EF5 repone_hecho
+L 0x5EFA roca_ensena_objeto
+C 0x5EFE el ruido del objeto
+C 0x5F03 el objeto, en la casilla
+C 0x5F0B es MINIRA
+C 0x5F0E Gojira deja de hacer nada (tipo F)
+C 0x5F16 el final, cuando la roca acabe de romperse
+L 0x5F19 repone_pinchos
+C 0x5F28 los pinchos, en la casilla de debajo
+L 0x5F47 roca_en_marcha
+C 0x5F4C justo en una columna
+L 0x5F56 roca_en_columna
+C 0x5F56 de lado no sigue
+C 0x5F5A cae?
+C 0x5F6C justo en una fila
+L 0x5F75 roca_borra_lo_que_pisa
+C 0x5F81 la escalera se salva
+C 0x5F84 lo demas, la hierba, desaparece a su paso
+L 0x5F88 roca_de_lado
+L 0x5F93 roca_se_para Vuelve a ser fondo, y recuerda lo que hay debajo
+C 0x5FA2 ya no es un sprite
+C 0x5FAB la mitad de abajo de una escalera
+L 0x5FB3 roca_mira_abajo
+C 0x5FBC escalera en la casilla de debajo
+L 0x5FC6 roca_mira_aqui
+C 0x5FCB toda la casilla es escalera
+L 0x5FD3 roca_mira_pinchos
+C 0x5FDC pinchos debajo
+L 0x5FE4 roca_pinta
+C 0x5FE4 la roca
+L 0x5FEA roca_rota Tipo A: dos dibujos y desaparece
+L 0x5FF5 roca_rota_paso
+C 0x5FF8 el segundo dibujo ya ha salido
+C 0x6004 el ruido de romperse
+L 0x600A roca_rota_acaba
+C 0x600A 50 puntos
+C 0x6012 dentro estaba MINIRA
+C 0x6018 el final
+C 0x601D y sin pausa
+L 0x6022 roca_rota_quita
+C 0x6022 deja un objeto
+C 0x6030 era la ultima?
+L 0x6034 roca_rota_objeto
+C 0x6038 tipo F: un objeto que espera que lo golpeen
+L 0x603D estallido Tipo B: tres dibujos, y vuelve al tipo que tenia
+L 0x6048 estallido_paso
+C 0x604B el ultimo
+C 0x6052 el siguiente dibujo
+L 0x605C estallido_acaba
+C 0x6060 como si no hubiera salido: volvera a entrar
+L 0x6067 enemigo_d Tipo D, rojo: vuela hacia Gojira atravesandolo todo
+C 0x6067 la bomba o el reloj
+L 0x6081 enemigo_d_vuelta
+C 0x6081 las tres cosas: subir, andar y animarse
+C 0x608B en la misma columna
+L 0x6094 enemigo_d_lado
+L 0x609F enemigo_d_izquierda
+L 0x60A6 enemigo_d_dibujo
+L 0x60AC enemigo_d_altura
+L 0x60B8 enemigo_d_cerca
+C 0x60B8 a menos de 24 puntos de alto sigue como iba: por eso pasa de largo y vuelve
+L 0x60C4 enemigo_d_sube
+L 0x60C9 enemigo_d_igual
+D 0x60CB 0x60D2 ficha_enemigo_d Tipo, dibujo, color, pasos, cuadros por paso y tabla
+F 0x60CB 5,w1
+D 0x60D2 0x60DA pasos_enemigo_d Izquierda y derecha
+F 0x60D2 4
+L 0x60DA quedan_rocas Si no queda ninguna, salen las puertas. Los objetos sin recoger tambien cuentan
+L 0x60E2 quedan_rocas_otra
+C 0x60E3 aun queda algo
+C 0x60ED que salgan las puertas
+C 0x60F1 el aviso
+B 0x60F7 Tipo 10: el fuego de Gojira, la recompensa del quinto objeto. El 11 es el mismo cuando ha dado a alguien
+L 0x60F7 fuego_acierta
+C 0x60F7 sigue siendo fuego
+C 0x60FC que nadie crea que ha tocado a Gojira
+L 0x60FF fuego
+C 0x60FF ya va por el aire
+C 0x6108 no ha apretado
+C 0x610B los disparos que quedan
+C 0x6111 ninguno: vuelve a ser el punio
+L 0x6118 fuego_sale
+C 0x611C apretar otra vez para el siguiente
+C 0x612A rojo claro
+C 0x6139 ocho puntos por vuelta
+C 0x613D Gojira, con la boca abierta
+L 0x6149 fuego_derecha
+L 0x6157 fuego_pon
+L 0x615A fuego_vuela
+C 0x615A hay pared?
+L 0x616D fuego_vuela_derecha
+L 0x6171 fuego_sigue
+L 0x6176 fuego_se_apaga
+C 0x6176 que se borre
+B 0x617B Tipos 12 y 13: el grande. Sale a los tres minutos, mide 32 puntos de ancho y nada lo para
+L 0x617B grande
+C 0x6181 su musica
+C 0x6193 entra por la derecha
+C 0x6197 arriba
+L 0x619C grande_vuelta
+C 0x61A3 ocho mas: apunta al centro de los dos sprites
+L 0x61B1 grande_lado
+L 0x61C0 grande_derecha
+L 0x61C4 grande_derecha_dibujo
+L 0x61C9 grande_izquierda
+L 0x61D5 grande_izquierda_ya
+L 0x61D9 grande_izquierda_dibujo
+L 0x61DC grande_dibujo
+L 0x61E2 grande_altura
+L 0x61EE grande_cerca
+L 0x61FA grande_sube
+L 0x61FF grande_igual
+D 0x6201 0x6208 ficha_grande Tipo, dibujo, color, pasos, cuadros por paso y tabla
+F 0x6201 5,w1
+D 0x6208 0x6214 pasos_grande Derecha e izquierda, tres dibujos
+F 0x6208 6
+L 0x6214 grande_mitad La otra mitad: copia a la primera, 16 puntos a la izquierda
+C 0x6223 16 puntos antes
+C 0x6231 su dibujo va cuatro antes o cuatro despues, segun hacia donde mire
+L 0x6239 grande_mitad_menos
+L 0x623B grande_mitad_pon
+B 0x623F ===== LAS PUERTAS Y EL MAPA =====
+B 0x623F 49 escenas en siete filas de siete. Las puertas suman 1, -1, 7 o -7 al numero de la escena, y por los bordes se entra por el lado contrario
+L 0x623F ensena_puertas Pinta las flechas que tenga la escena, y su nombre abajo a la derecha
+C 0x6242 una sola vez
+C 0x6244 donde esta cada puerta
+C 0x6248 cuatro
+C 0x624A la letra de la primera flecha
+L 0x624C ensena_una_puerta
+C 0x6252 cuatro letras por flecha
+C 0x6259 1 si las escenas son las del editor
+C 0x625D esas no tienen nombre
+C 0x6262 los nombres, uno detras de otro
+C 0x6266 el primero ya esta
+L 0x6268 busca_nombre
+C 0x6269 la ultima letra de cada nombre lleva el bit 7
+L 0x6272 pinta_nombre
+C 0x6272 fila 23, columna 19
+L 0x6275 pinta_nombre_letra
+C 0x627D era la ultima
+L 0x6283 pinta_flecha A: su primera letra. BC: donde se apunto su sitio
+C 0x628B FF: esa puerta no esta en la escena
+C 0x628F arriba a la izquierda
+C 0x6294 debajo
+C 0x629E una fila mas arriba y una columna mas alla
+C 0x62A8 y debajo
+L 0x62B0 cruza_puerta Cambia el numero de la escena y celebra la salida
+C 0x62B2 un aviso que nadie enciende
+C 0x62B8 en una partida
+C 0x62BB en una prueba, una sola escena: fuera la vuelta al bucle, y al editor
+L 0x62C3 puerta_arriba
+C 0x62C3 cuanto cambia el numero
+C 0x62C6 no es la de arriba
+C 0x62CD las siete de la primera fila
+C 0x62D7 de la primera a la ultima: +42
+L 0x62DB puerta_arriba_normal
+L 0x62DF puerta_abajo
+C 0x62E6 las siete de la ultima fila
+C 0x62F0 -42
+L 0x62F4 puerta_abajo_normal
+L 0x62F8 puerta_izq
+C 0x62FF las de la primera columna
+C 0x6309 +6
+L 0x630D puerta_izq_normal
+L 0x6311 puerta_der
+C 0x6314 las de la ultima columna
+C 0x631E -6
+L 0x6322 puerta_der_normal
+L 0x6324 puerta_cuanto
+L 0x6325 puerta_cambia
+C 0x6328 la escena nueva
+C 0x632F para el bucle: a preparar otra
+C 0x6331 fuera la ficha de Gojira de la rueda
+C 0x633B la musica de haber pasado
+C 0x6344 25 cuadros
+L 0x6346 celebra_1
+C 0x634F verde
+C 0x6353 y dos veces 25
+L 0x6355 celebra_2
+L 0x6358 celebra_3
+C 0x6361 verde oscuro
+C 0x636A transparente
+C 0x636E 480 cuadros: ocho segundos
+L 0x6371 celebra_energia
+C 0x6376 uno de cada cuatro
+C 0x637A no toca
+C 0x637C un punto de energia
+C 0x6385 ya no queda
+C 0x6387 cada punto de energia, 30
+L 0x638C celebra_sigue
+C 0x6392 y una vida mas por escena
+C 0x63A2 borra el nombre
+C 0x63A5 doce letras
+D 0x63AE 0x63B5 borde_arriba Las siete escenas de la primera fila del mapa, del 0 al 6
+F 0x63AE 7
+D 0x63B5 0x63BC borde_abajo Las de la ultima: 42 a 48
+F 0x63B5 7
+D 0x63BC 0x63C3 borde_izquierda Las de la primera columna
+F 0x63BC 7
+D 0x63C3 0x63CA borde_derecha Las de la ultima columna
+F 0x63C3 7
+B 0x63CA ===== GAME OVER Y EL FINAL =====
+L 0x63CA game_over
+C 0x63D1 sin pausa
+C 0x63E1 "GAME  OVER"
+C 0x63E7 256 cuadros
+L 0x63EA game_over_espera
+L 0x63F7 final Gojira ha encontrado a MINIRA
+C 0x63FB en una partida
+C 0x63FD en una prueba no hay final
+L 0x6409 final_ya
+C 0x640C la musica del final
+C 0x6414 256 cuadros mirando la escena
+C 0x6424 letras en negro: van a salir de la oscuridad
+C 0x6427 los textos
+L 0x642A final_linea
+C 0x642B FF: ya esta todo
+C 0x6431 donde va
+L 0x6435 final_letra
+C 0x6437 5E: fin de la linea
+C 0x643B FE: espera a que la musica llegue a su sitio
+C 0x6440 la partitura lo pone a 1 cada vez que da la vuelta
+L 0x6444 final_espera_musica
+C 0x644D la musica del GAME OVER
+C 0x6456 las pausas, mas largas
+L 0x645A final_mira_pagina
+C 0x645A 5C: fin de la pagina
+L 0x6465 final_pinta_letra
+L 0x646B final_acaba
+C 0x646B los dibujos otra vez a su sitio
+L 0x6471 final_pagina Enciende la pagina, la deja leer y la apaga
+C 0x6471 seis colores
+L 0x6476 final_enciende
+C 0x647C siete cuadros cada uno
+C 0x6487 E301 bit 5: aun no ha acabado la musica
+C 0x648E 256 cuadros para la ultima
+L 0x6493 final_corta
+C 0x6493 160 para las demas
+L 0x6496 final_lee
+C 0x6499 y otros seis hasta el negro
+L 0x649E final_apaga
+D 0x64B3 0x64BF colores_final Negro, azul, celeste, cian, gris y blanco; y de vuelta
+F 0x64B3 6
+L 0x64BF tine_letras El color A en las letras de los tres tercios
+C 0x64C0 de la 20 a la 5A
+L 0x64DE espera_bc BC cuadros
+D 0x64E9 0x6659 textos_final El final y los creditos. Cada linea: direccion en la pantalla y letras; 5E acaba la linea, 5C la pagina, FE espera a la musica y FF se acabo
+F 0x64E9 19,20,8,16,15,24,15,14,26,20,13,12,11,22,16,14,14,19,10,15,29,3,12,1
+B 0x6659 ===== LA PORTADA Y EL MENU =====
+L 0x6659 portada
+L 0x665C portada_ya
+C 0x665C la interrupcion no toca la VRAM
+C 0x6661 y vuelve el sonido
+C 0x666F los puntos de la ultima partida
+C 0x6672 y el record
+C 0x6675 el marcador entero, a la pila: la zona de abajo se va a usar de almacen
+C 0x6699 las escenas del editor, de la VRAM a la RAM: la portada les pisa el sitio
+C 0x669C el titulo, en el primer tercio
+C 0x66A8 el dibujo grande, en el segundo
+C 0x66B4 y otra vez en el tercero
+C 0x66C0 tres letras del marco
+C 0x66CC los colores
+C 0x66CF amarillo
+C 0x66D7 19 letras: el titulo
+C 0x66DA blanco
+C 0x66E2 y las de debajo
+C 0x66F0 los seis primeros textos: el titulo y lo de debajo
+C 0x66F8 cuatro mas: el marcador
+C 0x6700 el dibujo grande
+C 0x6706 lo que se este apretando no cuenta
+L 0x670F portada_espera
+C 0x6712 los dos botones
+C 0x6719 ninguno
+L 0x671B portada_suelta
+C 0x6725 hasta soltarlo
+C 0x6730 fuera el dibujo
+C 0x6733 y las escenas del editor, otra vez a la VRAM
+C 0x6736 el marcador, a su sitio
+C 0x6755 sin pausa
+C 0x675C el titulo, las tres opciones
+C 0x676B tres vidas, por si se elige probar
+C 0x6770 la mano que senala es la ficha de Gojira
+C 0x6775 su dibujo
+C 0x6779 la primera opcion
+C 0x678C a su altura
+C 0x6794 en pantalla
+C 0x67A0 la mano no esta entre los dibujos del juego: se pone encima del ultimo
+L 0x67AC menu
+C 0x67AC con repeticion al dejar apretado
+C 0x67B2 lo recien apretado
+C 0x67B5 arriba
+C 0x67BA abajo
+C 0x67C2 los dos botones
+C 0x67C6 alguno: elegido
+C 0x67C8 la mano cambia de color sin parar
+L 0x67DC menu_sube
+C 0x67E0 ya esta en la primera
+L 0x67E4 menu_mueve
+C 0x67E9 104 puntos, y 16 por opcion
+L 0x67ED menu_mueve_16
+L 0x67F6 menu_baja
+C 0x67F9 no hay mas que tres
+L 0x6801 menu_elegido
+C 0x6815 hasta soltar el boton
+C 0x681C una rutina por opcion
+C 0x681F fuera la mano
+L 0x6827 salta_a_tabla HL: la tabla; A: la entrada
+D 0x6831 0x6837 tabla_menu GAME, EDIT y USER'S GAME
+F 0x6831 w3
+L 0x6837 menu_edit
+C 0x683D los dibujos de la partida
+C 0x684A las escenas son las de la VRAM
+C 0x6853 sin sonido
+C 0x685B al salir, otra vez la portada
+L 0x685E menu_users_game Una partida con las escenas del editor
+C 0x6860 las de la VRAM
+L 0x6866 menu_game
+C 0x6867 las del cartucho
+L 0x686A empieza_partida
+C 0x686A los puntos, a cero
+C 0x6876 escena 0
+C 0x687C ya se puede pausar
+L 0x6887 pantalla_de_juego
+C 0x688A TOP, SCORE, los dos ceros de detras, LIFE y la barra
+L 0x68A5 pinta_textos B textos de la lista HL. Cada uno: cuantas letras, donde van y las letras
+L 0x68BE elige_escena_con_teclas Con SELECT apretado, los cursores cambian el numero de la escena. Nadie la llama
+C 0x68BE las siete primeras filas del teclado
+L 0x68C0 elige_escena_fila
+C 0x68C6 hay otra tecla apretada
+C 0x68D0 SELECT
+C 0x68DB la fila 8, el bit 3
+C 0x68DF y el 2
+L 0x68E4 elige_escena_menos
+C 0x68E4 solo esa y ninguna mas
+L 0x68EA elige_escena_mas
+L 0x68F0 elige_escena_espera
+D 0x68F8 0x68FA ld_b_1 "ld b,1": el principio que le falta a la rutina de detras, a la que nadie llama
+L 0x68FA pinta_game_over "GAME  OVER". Nadie la llama
+L 0x6901 pinta_round_over "ROUND  OVER", un texto que no sale nunca. Nadie la llama
+C 0x6903 "ROUND OVER"
+L 0x690A pinta_vidas
+C 0x690D en el editor, el numero de la escena
+L 0x6912 pinta_numero_escena
+C 0x6912 arriba a la derecha
+L 0x6915 pinta_numero_siguiente
+C 0x6918 por debajo de la primera
+C 0x691C por encima de la 50
+L 0x6920 pinta_numero_ya
+C 0x6920 en pantalla empiezan en 1
+L 0x6924 pinta_vidas_ya
+C 0x692C ninguna
+C 0x692F la que se esta jugando no se cuenta
+C 0x6930 100 o mas
+L 0x6934 pinta_vidas_numero
+C 0x6934 fila 23, columna 9
+L 0x693B pinta_vidas_tope
+C 0x693B como mucho, 99
+L 0x6944 ret_suelto Un "ret" al que no llega nadie
+L 0x6945 escena_ultima
+C 0x6945 de la primera hacia atras, a la 50
+L 0x6949 escena_primera
+L 0x694A escena_da_la_vuelta
+D 0x694F 0x6971 tabla_textos Nueve textos de la portada y el menu, seis del marcador, GAME OVER y ROUND OVER. Los usa 0x68A5
+F 0x694F w4
+D 0x6971 0x6A2E textos Los textos: cuantas letras, donde van y las letras
+F 0x6971 19,16,16,19,14,14,7,7,14,6,8,4,4,7,8,13,13
+L 0x6A2E pinta_portada La pantalla de la portada, letra a letra desde la fila 8
+C 0x6A31 fila 8
+L 0x6A34 pinta_portada_letra
+C 0x6A35 FF: cuantas veces y que letra
+L 0x6A3D pinta_portada_repite
+L 0x6A49 pinta_portada_una
+C 0x6A49 FE: se acabo
+L 0x6A51 pinta_portada_sigue
+D 0x6A54 0x6BDF pantalla_portada Las letras de la portada. FF, cuantas y cual es una repeticion; FE acaba
+D 0x6BDF 0x6BF7 marco_portada Tres letras del marco del dibujo: EC, ED y EE
+F 0x6BDF 8
+D 0x6BF7 0x6C03 registros_repetidos Otra copia de los ocho registros del VDP que hay en 0x8231, y cuatro FF. No la lee nadie
+F 0x6BF7 8,4
+D 0x6C03 0x7103 dibujos_sprites Cuarenta dibujos de 16 x 16, 32 bytes cada uno. 0x824F dice que numero lleva cada uno y si va tambien en espejo
+F 0x6C03 16
+D 0x7103 0x75A3 dibujos_letras 148 letras de ocho bytes: numeros, abecedario y las casillas de las escenas
+F 0x7103 8
+D 0x75A3 0x7A43 colores_letras Los colores de esas 148 letras
+F 0x75A3 8
+D 0x7A43 0x7B03 dibujos_objetos Los seis objetos: reloj, corazon, bomba, llave, fuego y MINIRA. Cuatro letras cada uno, que van a parar a la 94
+F 0x7A43 8
+D 0x7B03 0x7BC3 colores_objetos
+F 0x7B03 8
+D 0x7BC3 0x7FE3 dibujos_portada 132 letras, de la 70 a la F3: el dibujo grande de la portada
+F 0x7BC3 8
+D 0x7FE3 0x8143 dibujos_titulo 44 letras: el titulo del juego y la linea de debajo
+F 0x7FE3 8
+B 0x8144 ===== DIBUJOS A LA VRAM =====
+D 0x8143 0x8144 ret_de_mas Un "ret" suelto al que no llega nadie
+L 0x8144 prepara_vdp
+C 0x814C calla
+C 0x8152 los ocho registros
+L 0x8159 prepara_vdp_registro
+L 0x8163 dibujos_de_juego
+C 0x8163 159 letras, 11 mas de las que hay: las que sobran salen de los colores y no se pintan nunca
+C 0x8169 en los tres tercios
+C 0x8183 y sus colores, con el mismo descuido
+C 0x81A3 los sprites
+C 0x81A7 el numero de cada uno
+L 0x81AA carga_sprite
+C 0x81AD FF: ya estan
+C 0x81B6 no lleva espejo
+C 0x81B9 el que mira al otro lado
+L 0x81BC carga_sprite_ya
+C 0x81CB el dibujo siguiente
+L 0x81D3 carga_acaba
+L 0x81DF carga_espejo El dibujo dado la vuelta: cada byte del reves y las dos mitades cambiadas
+C 0x81E4 en la zona de las fichas, que ahora esta libre
+L 0x81E9 espejo_byte
+C 0x81E9 ocho veces: sale por un lado y entra por el otro
+C 0x820B primero la mitad derecha
+C 0x821B y luego la izquierda
+L 0x8225 sitio_del_sprite DE = 1800 + 8 * A
+D 0x8231 0x8239 registros_vdp SCREEN 2, sprites de 16 x 16, nombres en 3800, atributos en 3B00, dibujos de sprites en 1800. La pantalla, apagada
+F 0x8231 8
+D 0x8239 0x824F texto_loading "LOADING GODZILLAND NOW": el juego con su primer nombre. Ninguna instruccion lo lee
+F 0x8239 22
+D 0x824F 0x82A0 numeros_sprites Para cada dibujo: su numero en la VRAM y el del que va en espejo (0, no lleva). FF acaba
+F 0x824F 8
+B 0x82A0 ===== EL EDITOR =====
+L 0x82A0 lee_mando_con_repeticion Para los menus: E35A, lo recien apretado, que se repite si se deja puesto. Aqui 1 es apretado
+C 0x82A3 el puerto de los mandos del PSG, de lectura
+C 0x82B2 el puerto 1
+C 0x82BF y el 2
+C 0x82CD la fila de los cursores
+L 0x82D8 repite_abajo
+L 0x82DE repite_izquierda
+L 0x82E4 repite_derecha
+L 0x82EA repite_boton
+C 0x82EC la barra es el boton
+L 0x82F0 repite_junta
+C 0x82F1 del reves: 1, apretado
+C 0x82F4 arriba y abajo a la vez no valen
+L 0x82FE repite_junta_2
+C 0x82FE ni izquierda y derecha
+L 0x8308 repite_direccion
+C 0x830E las cuatro direcciones en un numero de 0 a 8, que aqui no usa nadie
+C 0x8316 0, sin repeticion
+C 0x8322 los tiempos lentos
+C 0x8329 los rapidos
+L 0x832D repite_cuenta
+C 0x8330 lo mismo que antes?
+C 0x8334 no: a contar desde cero
+L 0x8339 repite_igual
+L 0x8341 repite_suelta
+C 0x8341 como si se acabara de apretar
+L 0x8348 repite_segunda
+L 0x8355 repite_saca
+L 0x8357 repite_guarda
+C 0x835A lo que antes no estaba apretado y ahora si
+D 0x836C 0x837C direcciones_menu Direccion de 0 a 8 para cada combinacion de los cuatro cursores
+F 0x836C 4
+D 0x837C 0x8380 tiempos_repeticion Cuanto tarda en repetirse y cada cuanto: 30 y 35, y 25 y 26 vueltas
+F 0x837C 2
+L 0x8380 editor El menu del editor: ocho opciones. No sale de aqui hasta EXIT
+C 0x8388 ya estaba pintado
+C 0x8390 diez textos: las ocho opciones, "EDITOR" y el adorno
+C 0x8399 la mano
+C 0x83AA las escenas, en la VRAM
+C 0x83AD modo de editor
+C 0x83BF la altura de la primera opcion
+C 0x83CB el numero de la escena
+C 0x83D6 el dibujo de la mano
+L 0x83E5 editor_vuelta
+C 0x83EE arriba
+C 0x83F3 abajo
+C 0x83FC solo en la segunda opcion, SCENE SELECT
+C 0x8404 derecha e izquierda cambian la escena
+L 0x8409 editor_escena_mas
+L 0x840E editor_escena_pinta
+L 0x8411 editor_boton
+C 0x8418 elegida
+C 0x841A la mano cambia de color
+L 0x8428 editor_sube
+L 0x8432 editor_sube_vuelta
+C 0x8432 de la primera a la ultima
+L 0x8434 editor_mueve
+C 0x8439 48 puntos, y 16 por opcion
+L 0x843D editor_mueve_16
+L 0x8444 editor_baja
+L 0x844F editor_baja_vuelta
+L 0x8452 editor_elegida
+C 0x8468 hasta soltar el boton
+C 0x846D una rutina por opcion
+C 0x8479 y vuelta al menu
+D 0x847E 0x848E tabla_editor SCREEN EDIT, SCENE SELECT, SCENE SAVE, SCENE LOAD, SCENE VERIFY, SCENE COPY, TEST PLAY y EXIT
+F 0x847E w4
+L 0x848E prueba_escena TEST PLAY: una partida de una sola escena
+C 0x84A1 modo de prueba
+C 0x84A6 tres vidas, que no se gastan
+C 0x84AB la escena elegida, a salvo
+C 0x84B2 con sonido
+C 0x84B7 el mismo bucle de la partida
+C 0x84BD callado otra vez
+L 0x84CD sal_del_editor
+C 0x84D3 fuera la vuelta al menu del editor
+L 0x84DD carga_escenas SCENE LOAD: las cincuenta de golpe, del casete
+C 0x84E3 los sprites, quietos: la rutina del casete no se puede interrumpir
+C 0x84FB "LOADING   SCENE"
+C 0x850D marcador y record, a la pila: su sitio hace falta
+C 0x852A espera el tono del principio
+C 0x852D ha fallado
+C 0x8535 "NOW"
+C 0x8539 el segundo tono, el de los datos
+C 0x853F detras de la ficha de Gojira
+C 0x8542 4000 bytes: cincuenta escenas
+L 0x8545 carga_byte
+C 0x8554 de la RAM a la VRAM
+L 0x8557 carga_acabada Tambien se llega aqui desde los errores: su direccion se mete en la pila
+C 0x8573 para el motor
+L 0x858E copia_escena SCENE COPY: se elige una, luego otra, y la primera pisa a la segunda
+C 0x8591 "SCENE COPY"
+C 0x85B8 el recuadro que marca el numero
+C 0x85CD fila 4, columna 2
+C 0x85D0 del 1 al 50
+C 0x85D2 cinco filas de diez
+L 0x85D4 copia_fila
+L 0x85D7 copia_numero
+L 0x85ED copia_elige
+C 0x85F0 ESC
+L 0x85FB copia_de
+C 0x85FB la decena y la unidad
+C 0x860A "COPY FROM SCENE"
+L 0x861E copia_espera
+C 0x862A la de destino
+L 0x8639 copia_a
+C 0x8647 los 80 bytes de la primera
+C 0x8659 encima de la segunda
+C 0x8665 prepara un borrado que luego no hace: falta el "ldir"
+L 0x8675 copia_suelta
+L 0x8687 graba_escenas SCENE SAVE: las cincuenta, en el casete
+C 0x86A5 "SAVING    SCENE"
+C 0x86B8 arranca el motor
+C 0x86BD y le da unos segundos
+C 0x86C2 marcador y record, a la pila
+C 0x86DE las cincuenta, a la RAM
+C 0x86E2 tono largo
+C 0x86F2 y otro delante de los datos
+C 0x86FC 4000 bytes
+L 0x86FF graba_byte
+L 0x870E graba_acaba Aqui vuelve tambien si falla
+C 0x8715 limpia la RAM usada
+C 0x871D un byte de mas: el primero de la pila de abajo
+L 0x8752 error_al_cargar El aviso se escribe desde la cuarta letra de "LOADING": "LOA" y "D ERR " dan LOAD ERR
+C 0x8752 por donde seguir despues
+L 0x875B error_al_comparar "VER" de "VERIFYING" e "IFYERR": VERIFYERR
+L 0x8764 error_al_grabar "SAV" de "SAVING" y "E ERR ": SAVE ERR
+L 0x876B error_pinta
+C 0x876B tres letras mas alla de donde empieza el rotulo
+C 0x8774 unos segundos para leerlo
+L 0x877D borra_mensaje
+C 0x877D fila 17
+L 0x8789 pinta_now
+D 0x8796 0x87D2 textos_casete "SAVING SCENE", "VERIFYING SCENE", "LOADING SCENE" y "COPY FROM SCENE", de quince letras
+F 0x8796 15
+D 0x87D2 0x87D5 texto_now "NOW"
+D 0x87D5 0x87E7 textos_error "IFYERR", "E ERR " y "D ERR ": los finales de VERIFYERR, SAVE ERR y LOAD ERR
+F 0x87D5 6
+L 0x87E7 escenas_a_ram Las cincuenta del editor, de la VRAM a la RAM
+C 0x87E7 cincuenta
+L 0x87ED escenas_a_ram_una
+C 0x87F6 80 bytes
+L 0x8808 escenas_a_vram Y de vuelta. Luego borra la RAM
+L 0x880E escenas_a_vram_una
+L 0x8834 trae_escena_copia La escena marcada en la pantalla de copiar, a la RAM. Nadie la llama
+L 0x884C pinta_escena_elegida
+C 0x884F fila 17, columna 23
+L 0x885F compara_escenas SCENE VERIFY: lo del casete contra lo que hay
+C 0x8879 "VERIFYING SCENE"
+C 0x88D9 49: la cincuenta no se compara
+L 0x88C3 compara_byte_cinta
+L 0x88DF compara_una
+L 0x88EA compara_byte
+C 0x88F6 distinto
+L 0x8909 compara_mal
+C 0x8909 limpia la pila
+L 0x890F elige_numero Mueve el recuadro por los cincuenta numeros, hasta un boton o ESC
+L 0x892A elige_numero_sigue
+C 0x892F boton A
+C 0x8932 boton B
+C 0x8933 el recuadro cambia de color
+C 0x893F ESC
+L 0x8949 elige_izquierda
+C 0x8956 24 puntos entre numero y numero
+L 0x8958 elige_x
+L 0x895B elige_nada
+L 0x895D elige_fila_anterior
+C 0x8963 al ultimo de la fila de arriba
+L 0x896E elige_derecha
+L 0x8980 elige_fila_siguiente
+L 0x8991 elige_arriba
+C 0x8997 diez menos
+L 0x89A1 elige_y
+L 0x89A6 elige_abajo
+C 0x89A9 la quinta fila es la ultima
+L 0x89B9 selecciona_escena SCENE SELECT: nada, ya se elige con los cursores desde el menu
+L 0x89BA edita_escena SCREEN EDIT
+C 0x89C2 el cursor, en la primera casilla
+C 0x89C8 el recuadro del cursor
+C 0x89DA la casilla que se va a poner, arriba
+C 0x89EF la escena, con todo a la vista
+C 0x89F5 trae un objeto
+C 0x89F8 si no, el reloj
+L 0x89FD edita_objeto
+L 0x8A03 edita_vuelta
+C 0x8A09 el recuadro cambia de color
+C 0x8A15 ESC: se acabo
+C 0x8A1B y se guarda
+L 0x8A1F edita_teclas
+C 0x8A22 boton B: elegir la casilla
+C 0x8A27 boton A: ponerla
+C 0x8A31 TAB: borrar
+C 0x8A36 el cursor
+L 0x8A42 edita_espera
+L 0x8A47 edita_pon
+L 0x8A50 edita_borra
+C 0x8A53 vacio
+L 0x8A57 edita_muestra
+L 0x8A5D edita_elige
+C 0x8A5D el recuadro, arriba, sobre la muestra
+C 0x8A68 izquierda: la casilla siguiente
+C 0x8A6C derecha: la anterior
+C 0x8A73 la D es la roca con objeto
+C 0x8A7B y entonces arriba y abajo cambian el objeto
+L 0x8A86 edita_siguiente
+L 0x8A91 edita_anterior
+L 0x8A99 edita_cambia
+L 0x8AA5 edita_a_la_ultima
+L 0x8AA9 edita_a_la_primera
+L 0x8AAC edita_objeto_mas
+C 0x8AAF seis objetos
+L 0x8AB6 edita_objeto_uno
+L 0x8AB8 edita_objeto_pon
+L 0x8AC1 edita_objeto_menos
+L 0x8ACB edita_objeto_seis
+L 0x8ACF dibujo_del_objeto Los dibujos del objeto E34E, en las letras 94 a 97
+C 0x8AD3 32 bytes cada uno
+L 0x8AE7 edita_cursor
+L 0x8AFB cursor_izquierda
+C 0x8AFF la columna, en la mitad baja
+L 0x8B07 cursor_izquierda_vuelta
+C 0x8B07 quince columnas
+L 0x8B09 cursor_columna
+L 0x8B0E cursor_guarda
+L 0x8B12 cursor_derecha
+L 0x8B1F cursor_derecha_vuelta
+L 0x8B22 cursor_arriba
+C 0x8B26 la fila, en la alta
+L 0x8B2F cursor_arriba_vuelta
+C 0x8B2F diez filas
+L 0x8B31 cursor_fila
+L 0x8B38 cursor_abajo
+L 0x8B46 cursor_abajo_vuelta
+L 0x8B49 cursor_en_pantalla HL = la direccion en la pantalla de la casilla del cursor
+C 0x8B5A una casilla antes de la primera fila
+C 0x8B5F dos filas de letras por casilla
+L 0x8B62 cursor_en_pantalla_fila
+C 0x8B68 y dos columnas
+L 0x8B6D cursor_en_puntos H = Y, L = X
+C 0x8B73 24 puntos hasta la primera fila
+C 0x8B81 y ocho hasta la primera columna
+L 0x8B85 guarda_escena Lee la pantalla y la vuelve a meter en 80 bytes
+C 0x8B8C la primera casilla
+L 0x8B91 guarda_fila
+L 0x8B94 guarda_pareja
+C 0x8B9A la letra, menos 60, entre cuatro: el numero de la casilla
+C 0x8BA0 en la mitad alta
+C 0x8BAE y la siguiente en la baja
+C 0x8BBD a la fila siguiente
+C 0x8BCB solo en la primera fila
+C 0x8BD0 el objeto, en la casilla que sobra
+L 0x8BD8 guarda_ultima
+L 0x8BD9 guarda_ultima_ya
+L 0x8BE3 mira_esc_editor ESC apaga la ficha 0, y con eso acaba quien la este usando
+L 0x8BF0 objeto_a_letras Lleva a los tres tercios los cuatro dibujos de HL y sus colores
+C 0x8BF1 la letra 94
+C 0x8C11 los colores estan 192 bytes mas alla
+D 0x8C35 0x8C95 marcas_editor Tres sprites: el recuadro del editor, la mano de los menus y el recuadro de la pantalla de copiar
+F 0x8C35 16
+D 0x8C95 0x8CB1 tabla_textos_editor Diez para el menu; detras, los titulos de grabar, cargar, copiar y comparar
+F 0x8C95 w4
+D 0x8CB1 0x8D5D textos_editor Cuantas letras, donde van y las letras. "PARTS" y "SCENE" son los rotulos de la primera fila
+F 0x8CB1 13,13,13,15,14,15,13,13,15,13,12,7,8,8
+D 0x8D5D 0x8E92 nombres_escenas Los 49 nombres, uno detras de otro. La ultima letra de cada uno lleva el bit 7
+B 0x8E92 ===== EL SONIDO =====
+B 0x8E92 Cinco voces de 35 bytes desde E20E para los tres canales. Cada voz: +0 marcas (0 tono, 1 ruido, 5 calla los demas canales, 6 no se puede cortar), +1 mas marcas, +2 volumen, +3 curva de volumen, +4 vibrato, +5 transporte, +6 cuadros por paso, +7 canal, +8 y +9 por donde va, +A pasos dados, +B lo que dura la nota, +C la nota, +D cuadros que faltan, +E y +F su periodo, +10 y +11 el que suena, +15 el volumen que suena, +16 a +18 el volumen que cambia solo, +19 el corte, +1A el barrido, +1B y +1C la nota a la que se desliza, +1D que sonido es, +1E y +1F el ruido
+B 0x8E92 En las partituras: por debajo de 80 una nota (0, silencio), que repite la duracion de antes; de E0 en adelante, una duracion (tabla 0x9500); DF y un numero, una duracion suelta; de 80 a 99, una orden
+L 0x8E92 musica Un cuadro de sonido
+C 0x8E92 los avisos del motor
+C 0x8E95 bit 0: hay que callar
+C 0x8E9C bit 1: en pausa
+C 0x8E9F tono en los tres canales, sin ruido
+C 0x8EA4 y sin volumen, mientras no diga nadie otra cosa
+C 0x8EB2 cinco voces
+L 0x8EB4 musica_voz
+C 0x8EBC libre
+C 0x8EC0 sigue en el mismo paso
+C 0x8EC5 cuadros por paso
+C 0x8ED1 se acabo la nota?
+C 0x8ED4 la siguiente
+L 0x8ED7 musica_suena
+C 0x8ED7 el volumen, segun su curva
+C 0x8EDA el periodo
+C 0x8EDD el vibrato
+C 0x8EE1 lleva ruido?
+C 0x8EE8 el periodo se va barriendo?
+L 0x8EEE musica_apunta
+C 0x8EEE deja lo suyo listo para el chip
+C 0x8EF2 el volumen cambia solo?
+C 0x8EF7 un contador que da la vuelta a su velocidad
+C 0x8F05 ha llegado
+L 0x8F10 musica_volumen_mueve
+C 0x8F16 sube o baja
+L 0x8F1C musica_volumen_pon
+L 0x8F1F musica_corte
+C 0x8F1F notas cortadas antes de tiempo?
+C 0x8F2E periodo cero: silencio
+L 0x8F35 musica_otra_voz
+C 0x8F38 35 bytes por voz
+C 0x8F41 los once registros
+L 0x8F45 musica_al_chip
+L 0x8F51 barre El periodo sube o baja una fraccion de si mismo en cada cuadro
+C 0x8F56 el periodo
+L 0x8F5E barre_divide
+C 0x8F5E entre dos, tantas veces como diga la orden
+C 0x8F67 hacia el agudo o hacia el grave
+C 0x8F6D el periodo tiene doce bits
+L 0x8F75 barre_agudo
+L 0x8F7A barre_se_acaba
+L 0x8F7D barre_pon
+L 0x8F84 siguiente_nota
+C 0x8F84 por donde va
+L 0x8F8B lee_partitura Se vuelve aqui despues de cada orden: 0x8F9A mete esta direccion en la pila
+C 0x8F8F menos de 80: una nota
+C 0x8F94 DF o mas: una duracion
+C 0x8F98 el numero de la orden
+C 0x8FA4 su primer parametro
+D 0x8FA6 0x8FDA tabla_ordenes Las 26 ordenes, de la 80 a la 99
+F 0x8FA6 w4
+L 0x8FDA orden_salta 80: sigue en otra direccion
+L 0x8FE1 orden_repite 81: resta uno a un byte de la voz y salta mientras no llegue a cero
+L 0x8FEB orden_acaba 82: la voz queda libre
+L 0x8FEF orden_corta 99: deja de leer. La usa el tictac, que ya ha pedido otra musica en su lugar
+C 0x8FEF fuera las dos vueltas
+L 0x8FF4 orden_vibrato 83. No la usa ninguna partitura
+L 0x8FF8 orden_curva 88. No la usa ninguna partitura
+L 0x8FFC orden_desliza 84: detras de cada nota va la nota a la que se desliza. No la usa ninguna
+L 0x9002 orden_no_desliza 85. No la usa ninguna
+L 0x9006 orden_nada 8C. No la usa ninguna
+L 0x9008 orden_paso 86: cuadros por paso. No la usa ninguna
+L 0x900C orden_transporta 89: suma semitonos; con 0, ninguno
+L 0x9013 orden_transporta_pon
+L 0x9017 orden_pon 8D: pone un byte de la voz; asi se preparan las repeticiones
+L 0x901E orden_curva_ruido 8E: el ruido va por una curva
+L 0x9025 orden_ruido 8F. No la usa ninguna
+C 0x902B el periodo del ruido tiene cinco bits
+L 0x902D orden_ruido_pon
+L 0x9031 byte_de_la_voz HL = IX + A
+L 0x9039 orden_marcas 90: las dos marcas de la voz
+L 0x9042 orden_volumen_mas 8A: sube o baja el volumen
+C 0x904A no baja de cero
+L 0x904F orden_volumen_sube
+C 0x9054 ni pasa de quince
+L 0x9056 orden_volumen_pon 87. No la usa ninguna
+L 0x905A orden_copia_de_ram 91: copia un byte de la memoria en la voz. No la usa ninguna
+L 0x9066 orden_escribe 92: escribe en la memoria. La musica del final avisa asi de que ha dado una vuelta
+L 0x906E orden_corte 93. No la usa ninguna
+L 0x9076 orden_corte_pon
+L 0x907E orden_volumen_solo 94: el volumen va solo hasta el que se diga
+C 0x9085 el bit 7: hacia abajo
+L 0x908B orden_volumen_solo_a
+C 0x909B a velocidad cero, no se mueve
+L 0x90A0 orden_volumen_solo_pon
+L 0x90A4 orden_barre 95: el periodo se barre
+C 0x90A7 el bit 7: hacia el agudo
+L 0x90AF orden_barre_cuanto
+L 0x90BA orden_barre_no
+L 0x90BC orden_barre_pon
+L 0x90C0 orden_salta_volumen 96: salta cuando el volumen ha llegado
+L 0x90C9 orden_salta_ram 97: salta si estan encendidos unos bits de la memoria. Con ella el tictac dura lo que el reloj
+C 0x90D0 los bits que interesan
+L 0x90D7 orden_suma_con_tope 98: suma a un byte de la voz, con un limite. No la usa ninguna
+L 0x90EA suma_tope
+L 0x90EB suma_ya
+L 0x90EE suma_negativa
+L 0x90F5 repite_nota Una duracion sola: la nota de antes
+C 0x90F6 la nota de antes
+L 0x9106 nota
+C 0x9106 para poder repetirla
+C 0x9109 su periodo
+C 0x9112 se desliza a otra?
+C 0x9119 a esta
+L 0x9123 nota_duracion
+C 0x9124 no trae duracion
+C 0x9129 la de la nota anterior
+L 0x912F nota_duracion_nueva
+C 0x912F DF: la duracion es el byte siguiente
+L 0x9138 nota_duracion_tabla
+C 0x9139 las duraciones de siempre
+L 0x913F nota_duracion_ya
+L 0x9140 nota_empieza
+C 0x9140 por donde seguir
+C 0x9153 todas las curvas, desde el principio
+C 0x9161 marcas nuevas
+L 0x9169 periodo_siguiente
+L 0x916A periodo_de_nota BC = el periodo de la nota A, con el transporte
+C 0x916E silencio
+L 0x917C curva_de_volumen
+C 0x9182 sin curva: el volumen tal cual
+C 0x9186 las diez curvas
+C 0x9193 el valor que toca
+C 0x919A lo que le falta para quince se le quita al volumen
+L 0x91A5 curva_pon
+L 0x91A9 curva_ninguna
+L 0x91AF lee_curva A = el valor D de la curva BC. 80, se queda en el ultimo; 81 y N, vuelve N atras; 82, desde el principio
+C 0x91B4 un valor corriente
+L 0x91C0 lee_curva_atras
+L 0x91CF lee_curva_principio
+L 0x91D6 vibrato
+C 0x91DC no lleva
+C 0x91F2 del reves
+L 0x91F9 vibrato_signo
+C 0x91F9 a 16 bits
+L 0x9202 vibrato_pon
+C 0x920A en silencio no tiembla
+L 0x9215 periodo_que_suena
+C 0x921C se desliza?
+L 0x9228 desliza Del periodo de una nota al de la otra, repartido en lo que dura
+C 0x9231 lo que va de una a otra
+C 0x9235 hacia el agudo
+L 0x923D desliza_reparte
+C 0x9240 por los pasos dados
+C 0x9246 entre los que dura
+L 0x9258 desliza_resta
+L 0x925B desliza_pon
+L 0x9262 ruido
+C 0x9268 sin curva
+L 0x927C ruido_ya
+C 0x927C mezclado con el periodo del tono
+L 0x9289 ruido_pon
+L 0x928D apunta_voz Lo deja para el chip; las voces van en orden y la ultima gana
+C 0x9291 esta voz calla las demas
+L 0x92A5 apunta_voz_ya
+C 0x92A8 ni tono ni ruido
+C 0x92AF sin periodo no suena
+L 0x92B6 apunta_voz_tono
+C 0x92BA solo ruido: el tono, a cero
+L 0x92BD apunta_voz_canal
+C 0x92C1 lleva ruido
+C 0x92CD abre el ruido en su canal
+L 0x92D8 apunta_voz_volumen
+C 0x92D8 los tres volumenes
+C 0x92E2 y los tres tonos, de dos bytes
+D 0x92EA 0x92ED abre_ruido El bit del mezclador que abre el ruido de cada canal
+F 0x92EA 3
+L 0x92ED sonido_a_cero
+L 0x92F1 calla_todo Las cinco voces libres y el chip sin canales
+C 0x92F5 35 bytes por voz
+L 0x92FB calla_voz
+L 0x9302 cierra_mezclador
+C 0x9304 ni tono ni ruido en ningun canal
+L 0x9309 suena A: 1 a 11, un sonido; E0 a E3, ordenes; 0, silencio
+C 0x930E 0
+C 0x9311 una orden
+C 0x9315 que no lo pille a medias la interrupcion
+L 0x931A suena_vuelve
+L 0x9320 suena_nada
+L 0x9325 suena_orden
+C 0x9325 la vuelta, a mano
+L 0x9332 empieza_sonido Reparte las voces del sonido A
+C 0x9335 la tabla de sonidos
+C 0x933C cuantas voces lleva
+L 0x933E empieza_voz
+C 0x933E que voz
+C 0x9341 por 35
+C 0x9356 empieza por cero: solo la calla
+C 0x935A el que suena no se deja cortar: y deja sin empezar tambien las voces que faltan
+C 0x9360 diez bytes de golpe
+L 0x9362 empieza_voz_byte
+C 0x936F que lea la partitura ya
+C 0x9375 seis pasos si la primera nota no dice cuanto dura
+L 0x937C empieza_voz_calla
+L 0x937E empieza_voz_otra
+L 0x9381 palabra_de_tabla HL = la palabra A de la tabla BC
+L 0x9382 palabra_en Lo mismo, con A ya en bytes
+L 0x938B divide HL = HL entre A
+C 0x9392 dieciseis bits
+L 0x9394 divide_bit
+C 0x9399 no cabe
+L 0x93A0 divide_no
+L 0x93AB divide_acaba
+L 0x93AE multiplica HL = HL por A, bit a bit
+C 0x93B4 sale el bit de mas arriba
+L 0x93B8 multiplica_6
+L 0x93BD multiplica_5
+L 0x93C2 multiplica_4
+L 0x93C7 multiplica_3
+L 0x93CC multiplica_2
+L 0x93D1 multiplica_1
+L 0x93D6 multiplica_0
+L 0x93DB multiplica_acaba
+D 0x93DD 0x94CD periodos 120 notas: diez octavas de doce semitonos
+F 0x93DD w12
+D 0x94CD 0x94D5 tabla_ordenes_motor E0 calla, E1 para, E2 sigue y E3 cierra el mezclador
+F 0x94CD w4
+L 0x94D5 motor_para
+C 0x94D5 callar y quedarse en pausa
+L 0x94D7 motor_avisa
+L 0x94DB motor_sigue
+D 0x94DE 0x9500 tabla_sonidos Los diecisiete sonidos, del 1 al 11. El 7 y el 10 no los pide nadie
+F 0x94DE w4
+D 0x9500 0x9520 duraciones En pasos: 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 0, 18, 36 y ceros
+F 0x9500 16
+D 0x9520 0x952E tabla_vibratos Siete ondas, para el vibrato y para el ruido
+F 0x9520 w7
+D 0x952E 0x9551 vibratos Cinco bytes cada una: 0, sube, 0, baja y 82, vuelta a empezar
+F 0x952E 5
+D 0x9551 0x9565 tabla_curvas Diez curvas de volumen
+F 0x9551 w5
+D 0x9565 0x95E0 curvas Un volumen por cuadro; 80, quedarse en el ultimo
+F 0x9565 8,8,8,8,18,14,3,13,26,17
+D 0x95E0 0x96B4 sonido_01 La musica del final
+D 0x96B4 0x96F0 sonido_02 El principio de cada vida; al acabar pide el 3
+D 0x96F0 0x97C1 sonido_03 La musica de la partida, sin fin
+D 0x97C1 0x983B sonido_04 Al salir por una puerta
+D 0x983B 0x9897 sonido_05 La del grande, sin fin
+D 0x9897 0x98DB sonido_06 GAME OVER
+D 0x98DB 0x98F2 sonido_07 Un golpe de ruido. No lo pide nadie
+D 0x98F2 0x9906 sonido_08 Tocado, o un enemigo lanzado
+D 0x9906 0x9915 sonido_09 Una roca que se mueve
+D 0x9915 0x9926 sonido_0a El golpe
+D 0x9926 0x9937 sonido_0b Los pasos
+D 0x9937 0x9955 sonido_0c Aparecen las puertas
+D 0x9955 0x996B sonido_0d Un estallido
+D 0x996B 0x997C sonido_0e Una roca que se rompe
+D 0x997C 0x998D sonido_0f Sale un objeto
+D 0x998D 0x99A3 sonido_10 Ruido largo que se apaga. No lo pide nadie
+D 0x99A3 0x99C9 sonido_11 El tictac del reloj; al acabar pide el 3. Lleva un segundo tictac mas rapido que no llega a durar, porque el juego apaga las dos marcas a la vez
+D 0x99C9 0xB000 relleno Bytes FF y 00 en grupos de 25, con uno suelto entre medias. No los lee nadie
+F 0x99C9 25
+B 0xB000 ===== LAS CINCUENTA ESCENAS =====
+D 0xB000 0xBFA0 escenas 80 bytes por escena, diez filas de ocho. La cincuenta no tiene puerta que lleve a ella
+F 0xB000 8
+D 0xBFA0 0xC000 resto 96 bytes que no lee nadie
+C 0x48F1 una vuelta menos de las 20.000
+C 0x48F4 aun no
+C 0x48F9 y otras 20.000, hasta E veces
+C 0x4848 el numero, un bit a la izquierda
+C 0x4849 y ese bit, al resto
+C 0x484E el resto, listo para restarle A
+C 0x4855 no cabe: el resto se queda como estaba
+C 0x4858 cabe: el resto baja
+C 0x485B quedan bits?
+C 0x485E el resto de dividir es el numero al azar
+C 0x4739 cuantos bytes
+C 0x473E cuantas veces seguidas
+C 0x4742 de donde salen
+C 0x474B los bytes de una vez
+C 0x474D el sitio de la VRAM va en el otro juego de registros
+C 0x475B el byte siguiente, en la VRAM y en la ROM
+C 0x4763 otra vez los mismos
+C 0x4768 el tramo siguiente
+C 0x4A3E ocho puntos de barra
+C 0x4A57 la letra siguiente, ocho bytes mas alla
+C 0x4A9A la segunda de las cuatro
+C 0x4AA0 la tercera
+C 0x4AA6 la cuarta
+C 0x4F3F la letra de abajo, a su derecha
+C 0x4F40 las que cierran el paso por ese lado
+C 0x4F55 doce para una roca
+C 0x4F5D y la de arriba
+C 0x4F6D diez para los demas
+C 0x4F72 catorce para una roca
+C 0x4F78 cerrado por arriba
+C 0x5101 la tabla de dibujos de esta ficha
+C 0x5108 el dibujo
+C 0x510D y su color
+C 0x5114 para la proxima vez
+C 0x5120 una vuelta entera: ya no hay que animarlo
+C 0x5131 la direccion, al VDP: los bytes van seguidos
+C 0x5157 a la pantalla
+C 0x5171 la segunda cifra, a la pantalla
+C 0x5173 el byte de mas a la derecha
+C 0x51BC la cantidad
+C 0x51C1 el byte bajo
+C 0x51C7 el de en medio, con lo que lleva
+C 0x51CE y el alto
+C 0x51D7 es un record?
+C 0x527B a 0 lo que no se pinta
+C 0x5282 las cuatro letras de la casilla
+C 0x5287 la casilla de al lado, dos letras mas alla
+C 0x528F el mismo byte: ahora interesa su otra mitad
+C 0x52C7 cuatro letras por casilla
+C 0x52CB se pinta
+C 0x52D0 el byte siguiente
+C 0x52D1 y la casilla siguiente
+C 0x52D5 otra pareja
+C 0x53B8 la vuelta y la casilla que hay en la pila
+C 0x53B9 A = la casilla
+C 0x53BA y otra vez como estaban
+C 0x53BD los cuatro bits altos, abajo
+C 0x53C8 lo mismo, sin tener que bajar nada
+C 0x54A3 dos bytes por tramo
+C 0x54A9 donde empieza el suyo
+C 0x54AC HL, el tramo; en A queda la escena dentro de el
+C 0x54EB el tipo de esta ficha
+C 0x54EC en +5
+C 0x54F0 la ficha siguiente
+C 0x556B D: donde empieza
+C 0x556E E: donde acaba
+C 0x556F y lo mismo con el otro
+C 0x557F B: donde empieza
+C 0x5582 C: donde acaba
+C 0x5586 ni siquiera estan a la misma altura
+C 0x5594 lo mismo, con la X
+C 0x5597 donde empieza
+C 0x559A donde acaba
+C 0x55AB donde empieza el otro
+C 0x55AE donde acaba
+C 0x5718 las rocas que faltan
+C 0x571C 13 bytes por ficha
+C 0x576F el alto del dibujo que haya alcanzado
+C 0x5777 donde empieza
+C 0x577A donde acaba
+C 0x5786 ni a la misma altura
+C 0x578F y ahora el ancho
+C 0x57A3 acarreo: aplastado
+C 0x594E ficha libre
+C 0x5955 no es esta
+C 0x595F encontrada
+C 0x5F1D donde estaba
+C 0x5F1F la casilla, vacia
+C 0x5F23 la de debajo
+C 0x5F2A cuatro letras
+C 0x5F32 no estaba sobre una escalera
+C 0x5F3D la direccion se calcula, pero dos instrucciones despues se tira
+C 0x5F41 la escalera, en la propia casilla
+C 0x6827 dos bytes por entrada
+C 0x682B el sitio en la tabla
+C 0x682F HL, la rutina
+C 0x6830 su "ret" vuelve a quien haya llamado al menu
+C 0x64BF guarda el color
+C 0x64C3 59 letras de ocho lineas
+C 0x64CA el segundo tercio
+C 0x64D4 y el tercero
+C 0x68A6 donde esta el texto
+C 0x68AC cuantas letras
+C 0x68B0 donde va
+C 0x68B4 a la pantalla
+C 0x68B9 quedan mas textos
+C 0x6A3D guarda la letra
+C 0x6A3E y la pinta
+C 0x6A43 hasta B veces
+C 0x6283 guarda la letra
+C 0x6293 la segunda letra
+C 0x629D la tercera
+C 0x62A7 y la cuarta
+C 0x8225 A: el numero de sprite
+C 0x8228 por ocho
+C 0x822B la tabla de dibujos de sprites
+C 0x822F DE, listo para ram_a_vram
+C 0x85D9 el numero, en dos cifras
+C 0x85DD deja una letra de hueco
+C 0x85DE el numero siguiente
+C 0x85E3 a la fila de numeros siguiente
+C 0x87EF los registros, a salvo del BIOS
+C 0x87F0 donde esta en la VRAM
+C 0x8800 80 bytes mas alla
+C 0x8811 donde va en la VRAM
+C 0x88DF la escena que toca
+C 0x88E2 donde esta en la VRAM
+C 0x88E8 ochenta bytes
+C 0x88EC el byte de la VRAM
+C 0x88F2 y el del casete
+C 0x88F9 el siguiente
+C 0x88FF la escena siguiente
+C 0x8904 quedan mas
+C 0x8906 todas iguales
+C 0x8BBA la columna quince
+C 0x8BDA a la VRAM
+C 0x8BDF la fila siguiente
+C 0x8BE0 diez
+C 0x8B95 la letra de arriba a la izquierda de la casilla
+C 0x8BB2 el byte con las dos, a la VRAM
+C 0x8FDA la parte baja de la direccion
+C 0x8FDC y la alta
+C 0x8FDF en 0x8F8B se suma uno
+C 0x9032 A, a 16 bits
+C 0x9034 HL = la voz
+C 0x9067 la direccion viene detras del valor
+C 0x906C escrito
+C 0x90C9 A son los bits; detras, la direccion que hay que mirar
+C 0x90D1 a donde saltar
+C 0x90D5 no estan: sigue adelante
+C 0x90DB lo que se suma
+C 0x90DD el limite
+C 0x90DF sumando o restando?
+C 0x91B2 el valor de este cuadro
+C 0x91BC no pasa de ahi
+C 0x91C5 cuantos atras
+C 0x91CC y desde ahi
+C 0x91D2 a cero
+C 0x9382 A, a 16 bits
+C 0x9386 la parte baja
+C 0x9388 la alta
+C 0x9394 un bit mas del numero
+C 0x9398 al resto
+C 0x939D se le quita
+C 0x939E y un 1 en el resultado
+C 0x93A4 hueco para el bit siguiente
+C 0x93B3 lo que se lleva, el doble
+C 0x93B7 si el bit era 1, se suma
+C 0x9323 y vuelve
+C 0x9355 su primer byte
+C 0x935D para saber que esta sonando
+C 0x8B62 una fila mas
+C 0x8B6A la columna
+C 0x8B79 por dieciseis
+C 0x9250 B impar: habia que restar
+C 0x92E6 el periodo, primero la parte baja
+C 0x9278 el cuadro siguiente de la curva
+C 0x91EE el cuadro siguiente
+C 0x90B5 cuanto
+C 0x8EB7 D: las marcas
+C 0x8EB8 E: las otras marcas
+C 0x8F46 al PSG
+C 0x8F4A del 0 al 10
+# De aqui abajo, sacados de la tabla de variables y de los campos de las fichas (work/auto.py)
+C 0x44A7 a oscuras mientras se pinta
+C 0x44B6 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x4513 lo que falta para que salga el grande
+C 0x451A el tipo de la ficha del grande
+C 0x451E el tipo de su otra mitad
+C 0x4524 las interrupciones pasadas
+C 0x4531 lo que mide cada ficha
+C 0x453D lo que mide cada ficha
+C 0x4558 lo que ha pasado: 0 puertas, 1 game over, 2 en una puerta, 3 otra escena, 5 final, 6 MINIRA
+C 0x4560 lo que ha pasado: 0 puertas, 1 game over, 2 en una puerta, 3 otra escena, 5 final, 6 MINIRA
+C 0x456B el estado de Gojira
+C 0x4585 silencio
+C 0x45A1 el tipo de Gojira
+C 0x45DC el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x45EE el orden de los sprites, un cuadro si y otro no
+C 0x45F2 el orden de los sprites, un cuadro si y otro no
+C 0x45FA la ficha de Gojira
+C 0x4631 el estado
+C 0x4639 el tipo
+C 0x4644 su Y
+C 0x464F su X
+C 0x4654 el dibujo
+C 0x4659 el color
+C 0x4675 un contador que nadie usa
+C 0x4678 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x469B como estaba STOP
+C 0x46B2 como estaba STOP
+C 0x46B7 el mando
+C 0x46C4 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x46EE el parpadeo de PAUSE
+C 0x46F5 el parpadeo de PAUSE
+C 0x480D la ficha de Gojira
+C 0x4810 la X de Gojira
+C 0x483C el ultimo numero al azar
+C 0x4840 el ultimo numero al azar
+C 0x4892 el record, el byte alto
+C 0x4896 lo que hay detras del record
+C 0x489C la ficha de Gojira
+C 0x48AF el record, el byte alto
+C 0x48B3 lo que hay detras del record
+C 0x48CC el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x48DF el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x4901 ya puede entrar la interrupcion
+C 0x4907 que la interrupcion no toque el VDP mientras tanto
+C 0x4914 que la interrupcion no toque el VDP mientras tanto
+C 0x4931 el mando
+C 0x498E la direccion del mando
+C 0x4991 ya puede entrar la interrupcion
+C 0x49B5 ya puede entrar la interrupcion
+C 0x49B8 las interrupciones pasadas
+C 0x49C3 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x49C8 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x49CE el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x49D3 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x49D9 que la interrupcion no toque el VDP mientras tanto
+C 0x49E2 que la interrupcion no toque el VDP mientras tanto
+C 0x49EB que la interrupcion no toque el VDP mientras tanto
+C 0x49F4 que la interrupcion no toque el VDP mientras tanto
+C 0x49FD que la interrupcion no toque el VDP mientras tanto
+C 0x4A08 la barra de energia, una letra por byte
+C 0x4A15 la energia
+C 0x4A1C la energia
+C 0x4A27 la energia
+C 0x4A64 la energia
+C 0x4ABB ya se ha quitado dos veces, a cero
+C 0x4ABE la energia
+C 0x4ACA la energia, a cero
+C 0x4ADB ya se ha quitado dos veces
+C 0x4AE2 ya se ha quitado dos veces
+C 0x4AE8 la energia
+C 0x4AF2 la energia
+C 0x4AF5 la barra de energia, una letra por byte
+C 0x4AF8 la segunda letra de la barra
+C 0x4B06 la barra de energia, una letra por byte
+C 0x4B23 las vidas
+C 0x4B33 un cuadro
+C 0x4B46 un cuadro
+C 0x4B4E lo que ha pasado: 0 puertas, 1 game over, 2 en una puerta, 3 otra escena, 5 final, 6 MINIRA
+C 0x4B56 silencio
+C 0x4B5B ningun sprite a la vista
+C 0x4B60 el tipo del golpe: 2 punio, 10 fuego
+C 0x4B6F se esta probando una escena
+C 0x4B82 y sale
+C 0x4B88 lo que falta para que salga el grande
+C 0x4B8F el tipo de su otra mitad
+C 0x4B97 ya se puede ver
+C 0x4BAA la cuenta del golpe
+C 0x4BB7 la direccion del mando
+C 0x4BDC lo que tiene que hacer
+C 0x4BEA lo que tiene que hacer
+C 0x4BFF lo que tiene que hacer
+C 0x4C0D lo que tiene que hacer
+C 0x4C1E el dibujo
+C 0x4C29 el mando
+C 0x4C38 a donde hay paso
+C 0x4C54 su Y
+C 0x4C5B su Y
+C 0x4C62 su Y
+C 0x4C69 su tabla de dibujos
+C 0x4C6C la parte alta de esa direccion
+C 0x4C75 lo que se mueve de lado
+C 0x4C7E a donde hay paso
+C 0x4C85 lo que se mueve de lado
+C 0x4C8B lo que falta para el paso siguiente
+C 0x4C8F lo que se mueve de lado
+C 0x4C98 lo que se mueve de lado
+C 0x4CA1 a donde hay paso
+C 0x4CA7 lo que se mueve en vertical
+C 0x4CAD lo que falta para el paso siguiente
+C 0x4CB8 su X
+C 0x4CBF su X
+C 0x4CC9 a donde hay paso
+C 0x4CCF lo que se mueve en vertical
+C 0x4CD5 lo que falta para el paso siguiente
+C 0x4CD9 lo que se mueve en vertical
+C 0x4CE2 el tipo
+C 0x4CF8 la energia
+C 0x4D1D que lista de suelos toca
+C 0x4D22 su X
+C 0x4D31 que lista de suelos toca, a cero
+C 0x4D34 su Y
+C 0x4D3A su X
+C 0x4D40 lo que hay ahi
+C 0x4D4B que lista de suelos toca
+C 0x4D60 que lista de suelos toca
+C 0x4D6D el tipo
+C 0x4D96 su Y
+C 0x4DA2 su Y
+C 0x4DA9 lo que tiene que hacer
+C 0x4DB0 lo que tiene que hacer
+C 0x4DC3 su Y
+C 0x4DC8 su Y
+C 0x4E10 su X
+C 0x4E15 su Y
+C 0x4E19 el tipo al que vuelve
+C 0x4E1E el dibujo
+C 0x4E23 el color
+C 0x4E28 cuantos pasos tiene
+C 0x4E2D cuadros por paso
+C 0x4E32 su tabla de dibujos
+C 0x4E37 la parte alta de esa direccion
+C 0x4E3E el paso de la animacion
+C 0x4E48 a donde hay paso, a cero
+C 0x4E4B su Y
+C 0x4E53 su Y
+C 0x4E59 su X
+C 0x4E5F lo que hay ahi
+C 0x4E92 su Y
+C 0x4E97 su X
+C 0x4E9D lo que hay ahi
+C 0x4EB8 a donde hay paso
+C 0x4EBD su Y
+C 0x4EC3 su X
+C 0x4EC9 lo que hay ahi
+C 0x4EE2 a donde hay paso
+C 0x4EE7 su Y
+C 0x4EEA su X
+C 0x4EEF lo que hay ahi
+C 0x4EF8 el tipo
+C 0x4F16 el tipo
+C 0x4F2E a donde hay paso
+C 0x4F33 su Y
+C 0x4F36 su X
+C 0x4F3C lo que hay ahi
+C 0x4F45 el tipo
+C 0x4F62 el tipo
+C 0x4F79 a donde hay paso
+C 0x4F7F su X
+C 0x4F82 su Y
+C 0x4F85 lo que hay ahi
+C 0x4F88 cuanto cambia el numero de la escena
+C 0x4FB0 lo que ha pasado: 0 puertas, 1 game over, 2 en una puerta, 3 otra escena, 5 final, 6 MINIRA
+C 0x5020 las diez rocas
+C 0x5028 la ficha de Gojira
+C 0x502F el tipo
+C 0x5055 lo que mide cada ficha
+C 0x5060 el tiempo que queda con los enemigos parados
+C 0x5067 el tiempo que queda con los enemigos parados
+C 0x5071 a Gojira lo han tocado en esta vuelta, a cero
+C 0x509E lo que tiene que hacer
+C 0x50B8 su Y
+C 0x50BD su Y
+C 0x50C0 lo que se mueve en vertical
+C 0x50C4 su Y
+C 0x50D2 su X
+C 0x50D5 lo que se mueve de lado
+C 0x50E3 su X
+C 0x50F4 cuadros por paso
+C 0x50F7 lo que falta para el paso siguiente
+C 0x50FA el paso de la animacion
+C 0x5104 la parte alta de esa direccion
+C 0x5109 el dibujo
+C 0x510E el color
+C 0x5111 el paso de la animacion
+C 0x5115 el paso de la animacion
+C 0x5128 los puntos, el byte alto
+C 0x5145 aun no ha salido ninguna cifra
+C 0x5153 aun no ha salido ninguna cifra, a cero
+C 0x515F aun no ha salido ninguna cifra
+C 0x516D aun no ha salido ninguna cifra, a cero
+C 0x5179 el record
+C 0x5185 los puntos
+C 0x5188 el record
+C 0x519A el record
+C 0x51A5 el record, el byte alto
+C 0x51AB se esta probando una escena
+C 0x51BD los puntos
+C 0x51DA al marcador
+C 0x5202 las diez rocas
+C 0x5205 la segunda ficha de roca, para borrarlas todas
+C 0x5213 las rocas que aun caben
+C 0x521E falta poner la roca con objeto
+C 0x5223 donde esta la puerta de arriba
+C 0x5226 la puerta de arriba ya esta puesta
+C 0x5252 se esta probando una escena
+C 0x5289 las escenas son las del editor
+C 0x529B se esta probando una escena
+C 0x52EF el objeto de la escena
+C 0x52FA se esta probando una escena
+C 0x534E falta poner a Gojira
+C 0x5355 falta poner a Gojira, a cero
+C 0x5369 las casas que faltan por poner
+C 0x5370 las casas que faltan por poner
+C 0x5377 las casas que faltan por poner
+C 0x53A5 falta poner la roca con objeto
+C 0x53AC falta poner la roca con objeto
+C 0x53D1 la puerta de arriba ya esta puesta
+C 0x53D7 donde esta la puerta de arriba
+C 0x53DF la de abajo ya esta puesta
+C 0x53E5 donde esta la de abajo
+C 0x53ED la de la izquierda ya esta puesta
+C 0x53F3 donde esta la de la izquierda
+C 0x53F8 la de la derecha ya esta puesta
+C 0x53FE donde esta la de la derecha
+C 0x5403 las rocas que aun caben
+C 0x540B las rocas que aun caben
+C 0x5411 la parte alta de ese sitio
+C 0x5418 su X
+C 0x541B su Y
+C 0x5423 lo que tiene que hacer
+C 0x5426 el estado
+C 0x5487 la escena
+C 0x548B las escenas son las del editor
+C 0x54C5 a oscuras mientras se pinta
+C 0x54D1 ningun sprite a la vista
+C 0x54D4 todas las fichas libres
+C 0x54D8 una marca que nadie mira, a cero
+C 0x54E4 la ficha de Gojira
+C 0x5503 la ficha de Gojira
+C 0x5509 el estado
+C 0x551A el tipo
+C 0x5525 el estado
+C 0x5542 el tipo
+C 0x554C el tipo
+C 0x5557 el tipo
+C 0x555E el dibujo
+C 0x5568 su Y
+C 0x5572 el dibujo
+C 0x557C su Y
+C 0x558A el dibujo
+C 0x559E el dibujo
+C 0x55A8 su X
+C 0x55AF se cruzan?
+C 0x56D8 las diez rocas
+C 0x56E5 el tipo
+C 0x56F2 la ficha de Gojira
+C 0x56FC el estado
+C 0x5702 el tipo
+C 0x5723 el tipo
+C 0x572D el tipo
+C 0x5738 lo que tiene que hacer
+C 0x5744 el color
+C 0x5753 a la cuenta
+C 0x5759 la ficha de Gojira
+C 0x5760 el color
+C 0x576A el dibujo
+C 0x5774 su Y
+C 0x577C su Y
+C 0x5783 se cruzan?
+C 0x578A el dibujo
+C 0x5794 su X
+C 0x579C su X
+C 0x57C2 la cuenta del golpe
+C 0x57C9 la X de quien golpea
+C 0x57DE su X
+C 0x57E1 el dibujo
+C 0x57E7 el color
+C 0x57EA la Y de quien golpea
+C 0x57ED su Y
+C 0x57F0 lo que tiene que hacer
+C 0x57F4 el tipo de quien golpea
+C 0x57F9 su Y
+C 0x57FC su X
+C 0x5802 lo que hay ahi
+C 0x5870 la cuenta del golpe
+C 0x5883 lo que se mueve de lado
+C 0x589D a la cuenta
+C 0x58A0 el objeto de la escena
+C 0x58B8 el tiempo que queda con los enemigos parados
+C 0x58BB las dos marcas del tictac
+C 0x58C0 las dos marcas del tictac
+C 0x58D6 un cuadro
+C 0x58F7 lo que ha pasado: 0 puertas, 1 game over, 2 en una puerta, 3 otra escena, 5 final, 6 MINIRA
+C 0x5901 el tipo del golpe: 2 punio, 10 fuego
+C 0x5905 el estado del golpe, a cero
+C 0x590A los disparos de fuego que quedan
+C 0x591A que roca es
+C 0x593A la cuenta del golpe
+C 0x5941 las diez rocas
+C 0x594A el tipo
+C 0x5951 donde esta en la pantalla
+C 0x5958 la parte alta de ese sitio
+C 0x596B el estado
+C 0x5990 pisa algo?
+C 0x599A el estado
+C 0x59AC el tipo del golpe: 2 punio, 10 fuego
+C 0x59B3 el estado del golpe
+C 0x59BD el tipo
+C 0x59C5 el tipo del golpe: 2 punio, 10 fuego
+C 0x59D0 el color
+C 0x59E7 lo que se mueve de lado
+C 0x59F0 a la cuenta
+C 0x59F8 el tipo al que vuelve
+C 0x59FB el tipo
+C 0x5A12 el tipo del golpe: 2 punio, 10 fuego
+C 0x5A19 a Gojira lo han tocado en esta vuelta
+C 0x5A23 el color
+C 0x5A31 su Y
+C 0x5A3A a Gojira lo han tocado en esta vuelta
+C 0x5A40 el estado del golpe
+C 0x5A47 el tipo al que vuelve
+C 0x5A4A el tipo
+C 0x5A5E lo que se mueve de lado
+C 0x5A65 su X
+C 0x5A6A su X
+C 0x5A6D a donde hay paso
+C 0x5A73 lo que se mueve de lado
+C 0x5A7E lo que tiene que hacer
+C 0x5A8E la cuenta que lleva
+C 0x5A95 la cuenta que lleva
+C 0x5A9F el estado
+C 0x5AA9 el estado
+C 0x5ABC el estado
+C 0x5ACE pisa algo?
+C 0x5AD7 lo que tiene que hacer
+C 0x5B03 el estado
+C 0x5B16 el estado
+C 0x5B28 pisa algo?
+C 0x5B45 el estado
+C 0x5B58 el estado
+C 0x5B6A la Y de Gojira
+C 0x5B6D su Y
+C 0x5B73 su X
+C 0x5B7A lo que se mueve de lado
+C 0x5B81 su X
+C 0x5B88 su X
+C 0x5B8D su X
+C 0x5B9A su X
+C 0x5BA1 su X
+C 0x5BA8 su X
+C 0x5BB3 lo que se mueve de lado
+C 0x5BB6 pisa algo?
+C 0x5BD0 los dibujos hacia la izquierda
+C 0x5BD4 los dibujos hacia la derecha
+C 0x5BD8 los dibujos de espaldas
+C 0x5BE1 su Y
+C 0x5BF2 la X de Gojira
+C 0x5BF5 su X
+C 0x5C01 lo que se mueve de lado
+C 0x5C09 su Y
+C 0x5C10 su Y
+C 0x5C17 su Y
+C 0x5C20 lo que se mueve de lado
+C 0x5C26 su X
+C 0x5C2F el ultimo giro
+C 0x5C35 la Y de Gojira
+C 0x5C38 su Y
+C 0x5C44 lo que se mueve en vertical
+C 0x5C4C su X
+C 0x5C53 su X
+C 0x5C5C lo que se mueve en vertical
+C 0x5C62 lo que tiene que hacer
+C 0x5C82 el ultimo giro
+C 0x5C88 el ultimo giro
+C 0x5C8F lo que tiene que hacer
+C 0x5C9A los dibujos de espaldas
+C 0x5CA0 lo que se mueve de lado
+C 0x5CA7 los dibujos hacia la izquierda
+C 0x5CAD los dibujos hacia la derecha
+C 0x5CB1 su tabla de dibujos
+C 0x5CB4 la parte alta de esa direccion
+C 0x5CB7 lo que tiene que hacer
+C 0x5CBD su Y
+C 0x5CC6 lo que se mueve de lado
+C 0x5CE7 el ultimo giro
+C 0x5CEE su X
+C 0x5CF6 lo que se mueve en vertical
+C 0x5D07 el ultimo giro
+C 0x5D12 el ultimo giro
+C 0x5D19 la cuenta del golpe
+C 0x5D23 la Y de Gojira
+C 0x5D26 su Y
+C 0x5D2B la X de Gojira
+C 0x5D2E su X
+C 0x5D41 condenado por la bomba
+C 0x5D4F el color
+C 0x5D54 el tiempo que queda con los enemigos parados
+C 0x5D5B su Y
+C 0x5D5E su X
+C 0x5D61 lo que hay ahi
+C 0x5D93 el tipo
+C 0x5D9C a la cuenta
+C 0x5D9F lo que tiene que hacer
+C 0x5DA7 la cuenta que lleva
+C 0x5DAF el color
+C 0x5DBD se esta probando una escena
+C 0x5DC3 las vidas
+C 0x5DCA las vidas
+C 0x5DCD al marcador
+C 0x5DD8 lo que falta para que entre otro enemigo
+C 0x5DDF lo que falta para que entre otro enemigo
+C 0x5DE6 lo que falta para que entre otro enemigo
+C 0x5DEA las casas que faltan por poner
+C 0x5DF5 donde esta la segunda casa
+C 0x5DFF donde esta la primera casa
+C 0x5E03 el estado
+C 0x5E0B lo que tiene que hacer
+C 0x5E18 lo que tiene que hacer
+C 0x5E1E el estado
+C 0x5E3F donde esta en la pantalla
+C 0x5E42 la parte alta de ese sitio
+C 0x5E4A que roca es
+C 0x5E58 donde esta en la pantalla
+C 0x5E5B la parte alta de ese sitio
+C 0x5E5F a donde hay paso
+C 0x5E65 lo que se mueve de lado
+C 0x5E7A lo que se mueve de lado
+C 0x5E80 lo que falta para el dibujo siguiente
+C 0x5E88 lo que tiene que hacer
+C 0x5E90 donde esta en la pantalla
+C 0x5E93 la parte alta de ese sitio
+C 0x5E96 el tipo
+C 0x5EA1 lo que tapaba
+C 0x5EA7 lo que tapaba
+C 0x5EBA lo que tapaba
+C 0x5ED0 lo que tapaba
+C 0x5EDB lo que tapaba
+C 0x5EEC lo que tapaba
+C 0x5EF5 lo que tapaba
+C 0x5F08 el objeto de la escena
+C 0x5F10 el tipo de Gojira
+C 0x5F13 lo que ha pasado: 0 puertas, 1 game over, 2 en una puerta, 3 otra escena, 5 final, 6 MINIRA
+C 0x5F2E lo que tapaba
+C 0x5F47 su X
+C 0x5F5D lo que tiene que hacer
+C 0x5F63 lo que se mueve de lado
+C 0x5F67 su Y
+C 0x5F75 su Y
+C 0x5F78 su X
+C 0x5F7B lo que hay ahi
+C 0x5F88 lo que se mueve de lado
+C 0x5F93 su Y
+C 0x5F96 su X
+C 0x5F99 lo que hay ahi
+C 0x5F9C donde esta en la pantalla
+C 0x5F9F la parte alta de ese sitio
+C 0x5FEA lo que falta para el dibujo siguiente
+C 0x5FF1 lo que falta para el dibujo siguiente
+C 0x5FF5 el dibujo
+C 0x5FFC el dibujo
+C 0x6000 lo que falta para el dibujo siguiente
+C 0x600C a la cuenta
+C 0x600F lo que ha pasado: 0 puertas, 1 game over, 2 en una puerta, 3 otra escena, 5 final, 6 MINIRA
+C 0x601A el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x601F el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x602C el tipo
+C 0x603D la cuenta que lleva
+C 0x6044 la cuenta que lleva
+C 0x6048 el dibujo
+C 0x604F el dibujo
+C 0x6054 el dibujo
+C 0x6057 la cuenta que lleva
+C 0x6063 el tipo
+C 0x606A el estado
+C 0x6077 lo que se mueve en vertical
+C 0x6085 la X de Gojira
+C 0x6088 su X
+C 0x608E lo que se mueve de lado
+C 0x6096 lo que se mueve de lado
+C 0x609F lo que se mueve de lado
+C 0x60A6 su tabla de dibujos
+C 0x60A9 la parte alta de esa direccion
+C 0x60AC la Y de Gojira
+C 0x60AF su Y
+C 0x60BF lo que se mueve en vertical
+C 0x60C4 lo que se mueve en vertical
+C 0x60DA el tipo de la primera roca
+C 0x60EA lo que ha pasado: 0 puertas, 1 game over, 2 en una puerta, 3 otra escena, 5 final, 6 MINIRA
+C 0x6105 la cuenta del golpe
+C 0x6119 los disparos de fuego que quedan
+C 0x6120 la Y de Gojira
+C 0x6123 su Y
+C 0x6126 hacia donde mira Gojira
+C 0x6132 la X de Gojira
+C 0x6141 el dibujo
+C 0x6149 lo que se mueve de lado
+C 0x614D el dibujo
+C 0x6151 el dibujo de quien golpea
+C 0x6157 su X
+C 0x6160 lo que se mueve de lado
+C 0x6171 lo que tiene que hacer
+C 0x617B el estado
+C 0x6189 lo que se mueve en vertical
+C 0x6190 y sale
+C 0x619C lo que tiene que hacer
+C 0x61A0 la X de Gojira
+C 0x61A5 su X
+C 0x61AB lo que se mueve de lado
+C 0x61B3 su X
+C 0x61BA lo que se mueve de lado
+C 0x61C0 lo que se mueve de lado
+C 0x61C9 su X
+C 0x61CF lo que se mueve de lado
+C 0x61D5 lo que se mueve de lado
+C 0x61DC su tabla de dibujos
+C 0x61DF la parte alta de esa direccion
+C 0x61E2 la Y de Gojira
+C 0x61E5 su Y
+C 0x61F5 lo que se mueve en vertical
+C 0x61FA lo que se mueve en vertical
+C 0x6214 el estado de la primera mitad
+C 0x6217 el estado
+C 0x621A la Y de la primera mitad
+C 0x621D su Y
+C 0x6220 la X de la primera mitad
+C 0x6225 su X
+C 0x6228 el color de la primera mitad
+C 0x622B el color
+C 0x622E el dibujo de la primera mitad
+C 0x623B el dibujo
+C 0x623F lo que ha pasado: 0 puertas, 1 game over, 2 en una puerta, 3 otra escena, 5 final, 6 MINIRA
+C 0x625E la escena
+C 0x62B5 se esta probando una escena
+C 0x62BC silencio
+C 0x62BF todas las fichas libres
+C 0x62CA la escena
+C 0x62E3 la escena
+C 0x62FC la escena
+C 0x6311 la escena
+C 0x6325 la escena
+C 0x6329 la escena
+C 0x632C lo que ha pasado: 0 puertas, 1 game over, 2 en una puerta, 3 otra escena, 5 final, 6 MINIRA
+C 0x6332 el estado de Gojira, a cero
+C 0x6335 el estado del golpe
+C 0x6338 silencio
+C 0x6340 la ficha de Gojira
+C 0x6347 un cuadro
+C 0x6359 un cuadro
+C 0x6372 un cuadro
+C 0x6381 la energia
+C 0x6389 a la cuenta
+C 0x6396 las vidas
+C 0x6399 al marcador
+C 0x639C todas las fichas libres
+C 0x639F ningun sprite a la vista
+C 0x63CB un byte que nadie mira, a cero
+C 0x63CE el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x63D3 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x63D6 todas las fichas libres
+C 0x63D9 ningun sprite a la vista
+C 0x63EB un cuadro
+C 0x63F7 se esta probando una escena
+C 0x6400 todas las fichas libres
+C 0x6403 lo que ha pasado: 0 puertas, 1 game over, 2 en una puerta, 3 otra escena, 5 final, 6 MINIRA
+C 0x6409 silencio
+C 0x640E una marca que nadie mira
+C 0x6417 esos cuadros
+C 0x641A todas las fichas libres
+C 0x641D ningun sprite a la vista
+C 0x6420 pantalla en blanco
+C 0x6441 la musica del final ha dado la vuelta, a cero
+C 0x6444 la musica del final ha dado la vuelta
+C 0x644A silencio
+C 0x6453 lo que ha pasado: 0 puertas, 1 game over, 2 en una puerta, 3 otra escena, 5 final, 6 MINIRA
+C 0x647F esos cuadros
+C 0x6496 esos cuadros
+C 0x64A7 esos cuadros
+C 0x64AF pantalla en blanco
+C 0x64DF un cuadro
+C 0x6659 a oscuras mientras se pinta
+C 0x6663 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x6666 todas las fichas libres
+C 0x6669 ningun sprite a la vista
+C 0x666C pantalla en blanco
+C 0x6678 los puntos, el byte alto
+C 0x667C el record, el byte de en medio
+C 0x6683 el record
+C 0x6686 el record, el byte alto
+C 0x668A lo que hay detras del record
+C 0x6691 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x6696 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x66A5 a la VRAM
+C 0x66B1 a la VRAM
+C 0x66BD a la VRAM
+C 0x66C9 a la VRAM
+C 0x6703 ya se puede ver
+C 0x670A la direccion del mando
+C 0x670F mando y teclas
+C 0x671B mando y teclas
+C 0x671E el mando
+C 0x6729 el mando
+C 0x672D la direccion del mando
+C 0x6739 el record
+C 0x673C el record, el byte alto
+C 0x6740 lo que hay detras del record
+C 0x6747 los puntos
+C 0x674A los puntos, el byte alto
+C 0x674E el record, el byte de en medio
+C 0x6752 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x6759 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x6765 la escena, a cero
+C 0x6768 lo que ha pasado: 0 puertas, 1 game over, 2 en una puerta, 3 otra escena, 5 final, 6 MINIRA
+C 0x676D las vidas
+C 0x677C el color
+C 0x677F la casilla que se pone, por cuatro
+C 0x6782 lo que lleva apretado
+C 0x6786 el tipo
+C 0x6789 con que ritmo se repiten las teclas
+C 0x6790 su X
+C 0x67A9 a la VRAM
+C 0x67AF mando y teclas
+C 0x67BF el mando
+C 0x67CE el color
+C 0x67D1 ya puede entrar la interrupcion
+C 0x67D7 que la interrupcion no toque el VDP mientras tanto
+C 0x67DC la opcion del menu
+C 0x67E4 la opcion del menu
+C 0x67F2 su Y
+C 0x67F6 la opcion del menu
+C 0x6801 el color
+C 0x6807 el color
+C 0x680A un cuadro
+C 0x680D mando y teclas
+C 0x6810 el mando
+C 0x6819 la opcion del menu
+C 0x6837 a oscuras mientras se pinta
+C 0x683A pantalla en blanco
+C 0x6844 el tipo
+C 0x684D ningun sprite a la vista
+C 0x6850 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x6855 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x686E los puntos, el byte de en medio
+C 0x6879 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x687E el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x6881 a oscuras mientras se pinta
+C 0x6884 pantalla en blanco
+C 0x6892 al marcador
+C 0x689E todas las fichas libres
+C 0x68A1 ningun sprite a la vista
+C 0x68D8 la escena
+C 0x690A se esta probando una escena
+C 0x6915 la escena
+C 0x6924 se esta probando una escena
+C 0x6929 las vidas
+C 0x693D las vidas
+C 0x694A la escena, a cero
+C 0x8144 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x8149 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x816E a la VRAM
+C 0x8178 a la VRAM
+C 0x8180 a la VRAM
+C 0x818E a la VRAM
+C 0x8198 a la VRAM
+C 0x81A0 a la VRAM
+C 0x81C7 a la VRAM
+C 0x81D3 todas las fichas libres
+C 0x81D6 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x81DB el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x8212 a la VRAM
+C 0x8221 a la VRAM
+C 0x82A0 que la interrupcion no toque el VDP mientras tanto
+C 0x8313 la direccion del menu, que nadie usa
+C 0x831F lo que lleva apretado
+C 0x832D lo apretado la vez anterior
+C 0x8342 lo apretado la vez anterior, a cero
+C 0x8357 lo apretado la vez anterior
+C 0x835C lo recien apretado
+C 0x8361 los botones recien apretados, que nadie usa
+C 0x8365 lo apretado la vez anterior
+C 0x8368 ya puede entrar la interrupcion
+C 0x8380 la ficha de Gojira
+C 0x8384 el estado
+C 0x838A a oscuras mientras se pinta
+C 0x838D pantalla en blanco
+C 0x839D la opcion del menu
+C 0x83A0 el color
+C 0x83A3 la casilla que se pone, por cuatro
+C 0x83A6 lo que lleva apretado
+C 0x83B0 una marca que nadie mira
+C 0x83B3 el tipo
+C 0x83B6 con que ritmo se repiten las teclas
+C 0x83B9 el objeto de la escena
+C 0x83BC se esta probando una escena
+C 0x83C3 su X
+C 0x83DF a la VRAM
+C 0x83E2 ya se puede ver
+C 0x83E8 mando y teclas
+C 0x83EB lo recien apretado
+C 0x83F8 la opcion del menu
+C 0x83FE la escena
+C 0x8401 lo recien apretado
+C 0x840E al marcador
+C 0x8411 el mando
+C 0x8420 el color
+C 0x8423 un cuadro
+C 0x8428 la opcion del menu
+C 0x8434 la opcion del menu
+C 0x8440 su Y
+C 0x8444 la opcion del menu
+C 0x8452 el color
+C 0x8458 el color
+C 0x845B un cuadro
+C 0x845E mando y teclas
+C 0x8461 el mando
+C 0x846A la opcion del menu
+C 0x848E a oscuras mientras se pinta
+C 0x8491 ningun sprite a la vista
+C 0x8495 se esta probando una escena, a cero
+C 0x8498 pantalla en blanco
+C 0x84A3 se esta probando una escena
+C 0x84A8 las vidas
+C 0x84AF el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x84B4 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x84BA el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x84BF el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x84C3 la escena
+C 0x84C6 todas las fichas libres
+C 0x84C9 ningun sprite a la vista
+C 0x84CD a oscuras mientras se pinta
+C 0x84D0 ningun sprite a la vista
+C 0x84D5 se esta probando una escena, a cero
+C 0x84DD a oscuras mientras se pinta
+C 0x84E0 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x84E5 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x84E8 pantalla en blanco
+C 0x84F3 la escena
+C 0x84F8 la escena, a cero
+C 0x8504 a la VRAM
+C 0x8507 ningun sprite a la vista
+C 0x850A ya se puede ver
+C 0x8510 los puntos, el byte alto
+C 0x8514 el record, el byte de en medio
+C 0x851B el record
+C 0x851E el record, el byte alto
+C 0x8522 lo que hay detras del record
+C 0x855A el record
+C 0x855D el record, el byte alto
+C 0x8561 lo que hay detras del record
+C 0x8568 los puntos
+C 0x856B los puntos, el byte alto
+C 0x856F el record, el byte de en medio
+C 0x857B la escena
+C 0x857E fuera el mensaje
+C 0x8585 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x858A el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x858E a oscuras mientras se pinta
+C 0x8596 el dibujo
+C 0x859A el color
+C 0x859D lo que tiene que hacer
+C 0x85A0 la unidad del numero elegido
+C 0x85A3 su decena, por diez
+C 0x85A6 la escena
+C 0x85AA su Y
+C 0x85AE su X
+C 0x85C1 a la VRAM
+C 0x85C4 pantalla en blanco
+C 0x85EA ya se puede ver
+C 0x85ED a esperar un numero
+C 0x85F7 la escena
+C 0x85FF su decena, por diez
+C 0x8603 la escena
+C 0x8613 a la VRAM
+C 0x861E mando y teclas
+C 0x8621 el mando
+C 0x862D el estado
+C 0x8635 la escena
+C 0x8639 la unidad del numero elegido
+C 0x863D su decena, por diez
+C 0x8643 la escena
+C 0x864B la ficha del golpe; en el editor, el almacen de escenas
+C 0x8651 de la VRAM a la RAM
+C 0x8656 la escena
+C 0x865C la ficha del golpe; en el editor, el almacen de escenas
+C 0x8662 a la VRAM
+C 0x8668 el segundo byte del almacen
+C 0x8672 ningun sprite a la vista
+C 0x8675 mando y teclas
+C 0x8678 el mando
+C 0x8681 fuera el mensaje
+C 0x8687 a oscuras mientras se pinta
+C 0x868A el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x868F el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x8692 pantalla en blanco
+C 0x869D la escena
+C 0x86A2 la escena, a cero
+C 0x86AE a la VRAM
+C 0x86B1 ningun sprite a la vista
+C 0x86B4 ya se puede ver
+C 0x86C5 los puntos, el byte alto
+C 0x86C9 el record, el byte de en medio
+C 0x86D0 el record
+C 0x86D3 el record, el byte alto
+C 0x86D7 lo que hay detras del record
+C 0x86F9 la ficha del golpe; en el editor, el almacen de escenas
+C 0x8718 el segundo byte del almacen
+C 0x8722 fuera el mensaje
+C 0x8728 el record
+C 0x872B el record, el byte alto
+C 0x872F lo que hay detras del record
+C 0x8736 los puntos
+C 0x8739 los puntos, el byte alto
+C 0x873D el record, el byte de en medio
+C 0x8742 la escena
+C 0x8749 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x874E el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x8771 a la VRAM
+C 0x8792 a la VRAM
+C 0x87E9 la ficha del golpe; en el editor, el almacen de escenas
+C 0x87F9 de la VRAM a la RAM
+C 0x880A la ficha del golpe; en el editor, el almacen de escenas
+C 0x8819 a la VRAM
+C 0x8826 la ficha del golpe; en el editor, el almacen de escenas
+C 0x8829 el segundo byte del almacen
+C 0x8834 su decena, por diez
+C 0x8838 la unidad del numero elegido
+C 0x883C la escena
+C 0x8843 la ficha del golpe; en el editor, el almacen de escenas
+C 0x8849 de la VRAM a la RAM
+C 0x884C la escena
+C 0x885F a oscuras mientras se pinta
+C 0x8862 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x8867 el estado general: 0 en el editor, 1 sin pausa, 2 la interrupcion no toca nada, 6 pantalla encendida
+C 0x886A pantalla en blanco
+C 0x8875 la escena
+C 0x8882 a la VRAM
+C 0x8885 ningun sprite a la vista
+C 0x8888 ya se puede ver
+C 0x888B los puntos
+C 0x888E los puntos, el byte alto
+C 0x8892 el record, el byte de en medio
+C 0x8899 el record
+C 0x889C el record, el byte alto
+C 0x88A0 lo que hay detras del record
+C 0x88BD la ficha del golpe; en el editor, el almacen de escenas
+C 0x88DB la ficha del golpe; en el editor, el almacen de escenas
+C 0x8912 mando y teclas
+C 0x8915 lo recien apretado
+C 0x892A el mando
+C 0x8939 el color
+C 0x893C un cuadro
+C 0x8942 el estado
+C 0x8949 la unidad del numero elegido
+C 0x8950 la unidad del numero elegido
+C 0x8953 su X
+C 0x8958 su X
+C 0x895D su decena, por diez
+C 0x8965 la unidad del numero elegido
+C 0x8968 su X
+C 0x896E la unidad del numero elegido
+C 0x8976 la unidad del numero elegido
+C 0x8979 su X
+C 0x8980 su decena, por diez
+C 0x8988 la unidad del numero elegido, a cero
+C 0x898B su X
+C 0x8991 su decena, por diez
+C 0x8999 su decena, por diez
+C 0x899C su Y
+C 0x89A1 su Y
+C 0x89A6 su decena, por diez
+C 0x89AF su decena, por diez
+C 0x89B2 su Y
+C 0x89BA la ficha de Gojira
+C 0x89BE a oscuras mientras se pinta
+C 0x89CC el color
+C 0x89CF lo que tiene que hacer
+C 0x89E9 a la VRAM
+C 0x89F2 el objeto de la escena
+C 0x89FA el objeto de la escena
+C 0x8A00 ya se puede ver
+C 0x8A06 mando y teclas
+C 0x8A0F el color
+C 0x8A1F el mando
+C 0x8A3C su Y
+C 0x8A3F su X
+C 0x8A42 un cuadro
+C 0x8A4A la casilla que se pone, por cuatro
+C 0x8A57 la casilla que se pone, por cuatro
+C 0x8A61 su X
+C 0x8A65 lo recien apretado
+C 0x8A70 la casilla que se pone, por cuatro
+C 0x8A78 lo recien apretado
+C 0x8A86 la casilla que se pone, por cuatro
+C 0x8A91 la casilla que se pone, por cuatro
+C 0x8A99 la casilla que se pone, por cuatro
+C 0x8AAC el objeto de la escena
+C 0x8AB8 el objeto de la escena
+C 0x8AC1 el objeto de la escena
+C 0x8ACF el objeto de la escena
+C 0x8AE7 lo recien apretado
+C 0x8AFB la casilla del cursor: fila y columna
+C 0x8B0E la casilla del cursor: fila y columna
+C 0x8B12 la casilla del cursor: fila y columna
+C 0x8B22 la casilla del cursor: fila y columna
+C 0x8B38 la casilla del cursor: fila y columna
+C 0x8B49 la casilla del cursor: fila y columna
+C 0x8B6D la casilla del cursor: fila y columna
+C 0x8BF7 a la VRAM
+C 0x8C02 a la VRAM
+C 0x8C0D a la VRAM
+C 0x8C1C a la VRAM
+C 0x8C27 a la VRAM
+C 0x8C31 a la VRAM
+C 0x8EA1 el mezclador, para el chip
+C 0x8EA5 los volumenes, para el chip
+C 0x8EA8 el volumen del canal B
+C 0x8EAB el volumen del canal C
+C 0x8EAE la primera voz
+C 0x8EB4 las marcas
+C 0x8EC8 cuadros que faltan
+C 0x8ECB los pasos dados
+C 0x8EFA el contador de ese ritmo
+C 0x8F02 el volumen
+C 0x8F12 el volumen
+C 0x8F1C el volumen
+C 0x8F23 los pasos dados
+C 0x8F26 el corte
+C 0x8F29 lo que dura la nota
+C 0x8F2F el periodo
+C 0x8F32 el periodo, la parte alta
+C 0x8F35 las otras marcas
+C 0x8F51 el barrido
+C 0x8F59 el periodo, la parte alta
+C 0x8F7D el periodo
+C 0x8F80 el periodo, la parte alta
+C 0x8F87 por donde va, la parte alta
+C 0x8FE1 ese byte de la voz
+C 0x8FEB las marcas
+C 0x8FF4 el vibrato
+C 0x8FF8 la curva de volumen
+C 0x9008 cuadros por paso
+C 0x9010 el transporte
+C 0x9017 ese byte de la voz
+C 0x901E la curva del ruido
+C 0x9028 el ruido
+C 0x902D el ruido
+C 0x9039 las marcas
+C 0x903E las otras marcas
+C 0x9042 el volumen
+C 0x9056 el volumen
+C 0x905A ese byte de la voz
+C 0x9076 el corte
+C 0x907E las otras marcas
+C 0x908D hasta que volumen
+C 0x9092 a que ritmo cambia el volumen
+C 0x9095 el contador de ese ritmo
+C 0x90A0 las otras marcas
+C 0x90A4 las otras marcas
+C 0x90BC las otras marcas
+C 0x90C0 las otras marcas
+C 0x90D7 ese byte de la voz
+C 0x90FC el periodo, la parte alta
+C 0x90FF el periodo
+C 0x910C el periodo, la parte alta
+C 0x910F el periodo
+C 0x911D la nota a la que va, la parte alta
+C 0x9120 la nota a la que va
+C 0x9143 por donde va
+C 0x9146 lo que dura la nota
+C 0x914A la duracion de la nota anterior
+C 0x914D cuadros por paso
+C 0x9150 cuadros que faltan
+C 0x9154 los pasos dados
+C 0x9157 por donde va la curva
+C 0x915A por donde va el vibrato
+C 0x915D por donde va la curva del ruido
+C 0x9164 las otras marcas
+C 0x916F el transporte
+C 0x917C la curva de volumen
+C 0x9190 por donde va la curva
+C 0x9197 por donde va la curva
+C 0x919E el volumen
+C 0x91A5 el volumen que suena
+C 0x91A9 el volumen
+C 0x91D6 el vibrato
+C 0x91E8 por donde va el vibrato
+C 0x91EF por donde va el vibrato
+C 0x9202 el periodo que suena
+C 0x9205 el que suena, la parte alta
+C 0x920E el periodo que suena
+C 0x9211 el que suena, la parte alta
+C 0x9215 el periodo
+C 0x9218 el periodo, la parte alta
+C 0x9221 el periodo que suena
+C 0x9224 el que suena, la parte alta
+C 0x9228 la nota a la que va
+C 0x922B la nota a la que va, la parte alta
+C 0x923D los pasos dados
+C 0x9243 lo que dura la nota
+C 0x924A el periodo
+C 0x924D el periodo, la parte alta
+C 0x925B el periodo que suena
+C 0x925E el que suena, la parte alta
+C 0x9262 la curva del ruido
+C 0x9272 por donde va la curva del ruido
+C 0x9279 por donde va la curva del ruido
+C 0x9281 el periodo que suena
+C 0x9289 el ruido
+C 0x928D las marcas
+C 0x9298 el mezclador, para el chip
+C 0x929C los volumenes, para el chip
+C 0x929F el volumen del canal B
+C 0x92A2 el volumen del canal C
+C 0x92A9 el periodo que suena
+C 0x92AC el que suena, la parte alta
+C 0x92B3 el volumen que suena
+C 0x92BD el canal
+C 0x92C7 el ruido
+C 0x92CA el ruido, para el chip
+C 0x92D1 el mezclador, para el chip
+C 0x92D5 el mezclador, para el chip
+C 0x92DC el volumen que suena
+C 0x92EE los avisos del motor de sonido
+C 0x92F1 la primera voz
+C 0x92FB las marcas
+C 0x934C la primera voz
+C 0x936B los pasos dados
+C 0x9372 lo que dura la nota
+C 0x94D7 los avisos del motor de sonido
